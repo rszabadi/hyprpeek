@@ -8,7 +8,8 @@ Name:           hyprpeek
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Task manager for Hyprland, with processes grouped by window
-License:        GPL-3.0-or-later
+# The second part is for the Rust libraries inside, see THIRD-PARTY.txt.
+License:        GPL-3.0-or-later AND MIT
 URL:            https://github.com/rszabadi/hyprpeek
 Source:         %{url}/archive/refs/tags/v%{version}.tar.gz
 
@@ -40,7 +41,7 @@ cargo test --release --locked
 %make_install PREFIX=%{_prefix}
 
 %files
-%license LICENSE
+%license LICENSE THIRD-PARTY.txt
 %doc README.md docs/customization.md
 %{_bindir}/hyprpeek
 %{_bindir}/hyprpeek-window

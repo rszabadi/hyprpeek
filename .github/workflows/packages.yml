@@ -1,4 +1,5 @@
 # Builds the package of each system with its own tools, which runs the tests too, then installs and starts it.
+# A tag like v0.1.0 also makes a draft of the release with the three packages in it.
 name: packages
 on: [push, pull_request]
 
@@ -51,6 +52,8 @@ jobs:
             image: debian:stable
             prepare: apt-get update && apt-get install -y build-essential git hwdata libgtk-4-dev rustup xauth xvfb && rustup default stable
             build: |
+              packaging/licenses.sh
+              git diff --exit-code THIRD-PARTY.txt # out of date?
               cargo fmt --check
               cargo clippy --locked --all-targets -- -D warnings
               cargo test --locked
@@ -72,3 +75,29 @@ jobs:
           hyprpeek --version
           status=0; xvfb-run -a timeout 10 hyprpeek || status=$?
           test $status = 124 # it was still running
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: |
+            packaging/hyprpeek/*.pkg.tar.zst
+            rpm/RPMS/*/*.rpm
+            *.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+      - run: |
+          find packages -type f -exec sha256sum {} +
+          find packages -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft \
+            --verify-tag --title "hyprpeek ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

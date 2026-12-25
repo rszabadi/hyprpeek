@@ -8,11 +8,11 @@
   <description>
     <p>
       A task manager for people who think in windows. Processes are grouped by the window they belong
-      to, and one key ends a window with everything that it started.
+      to, and you can end a window with everything that it started.
     </p>
     <p>
       A second list shows what most task managers leave out: which programs use the microphone, the
-      camera or the sound of the desktop right now, which ones talk to the network, and what starts by
+      camera, the screen or the sound of the desktop right now, which ones talk to the network, and what starts by
       itself when you log in.
     </p>
     <ul>

@@ -107,6 +107,22 @@ Shows what is recording, and hides when nothing is:
     "on\-click": "hyprpeek"
 }
 .EE
+.SH NOTES
+CPU is a share of the whole processor: one busy core out of 16 is 6.2%.
+.PP
+Memory that several programs share is split between them (PSS). The kernel doesn't
+tell this about processes of other users, so those are an estimate. Without root,
+their connections can't be linked to a process either.
+.PP
+The temperature of the CPU needs one of the sensors k10temp, coretemp, zenpower or
+cpu_thermal. NVIDIA cards need
+.BR nvidia-smi (1),
+and a laptop's second card is left asleep.
+.PP
+The autostart of Hyprland is read from
+.IR hyprland.lua ,
+not from the old
+.IR hyprland.conf .
 .SH SEE ALSO
 .BR btop (1),
 .BR waybar (5)

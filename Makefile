@@ -21,8 +21,10 @@ install:
 	install -Dm644 -t "$(SHARE)/metainfo" packaging/$(ID).metainfo.xml
 	install -Dm644 -t "$(SHARE)/icons/hicolor/scalable/apps" packaging/$(ID).svg
 	install -Dm644 -t "$(SHARE)/man/man1" packaging/hyprpeek.1
+	install -Dm644 -t "$(SHARE)/licenses/hyprpeek" THIRD-PARTY.txt
 
 uninstall:
 	rm -f "$(BIN)/hyprpeek" "$(BIN)/hyprpeek-window"
 	rm -f "$(SHARE)/applications/$(ID).desktop" "$(SHARE)/metainfo/$(ID).metainfo.xml"
 	rm -f "$(SHARE)/icons/hicolor/scalable/apps/$(ID).svg" "$(SHARE)/man/man1/hyprpeek.1"
+	rm -rf "$(SHARE)/licenses/hyprpeek"

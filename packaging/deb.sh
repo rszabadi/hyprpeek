@@ -26,7 +26,13 @@ License: GPL-3+
  version. It comes without any warranty.
  .
  On Debian systems the whole license is in /usr/share/common-licenses/GPL-3.
+
+Files: target/release/*
+Copyright: 2026 hyprpeek contributors, and those of the Rust libraries named below
+License: GPL-3+ and Expat
+$(sed 's/^$/./; s/^/ /' THIRD-PARTY.txt)
 END
+rm -r "$root/usr/share/licenses" # Debian wants all of it in that one file
 
 # dpkg-shlibdeps finds out which packages have the libraries, and wants to see a source package.
 mkdir "$work/debian"
