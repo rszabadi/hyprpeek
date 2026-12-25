@@ -255,11 +255,13 @@ hl.window_rule({
 One key that shows and hides it, like a dropdown terminal. It stays open in the background, so it is there at once, with the graphs of the last two minutes:
 
 ```lua
-hl.workspace_rule({ workspace = "special:hyprpeek", on_created_empty = "hyprpeek" })
+hl.on("workspace.created", function (workspace)
+    if workspace.name == "special:hyprpeek" and workspace.is_empty then hl.exec_cmd("hyprpeek") end
+end)
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.workspace.toggle_special("hyprpeek"))
 ```
 
-The same with the old `hyprland.conf` (0.53 or newer):
+The same with the old `hyprland.conf` (0.53 or newer, but 0.57 doesn't read it any more):
 
 ```ini
 windowrule = match:class io.github.rszabadi.hyprpeek, float on, size 1000 700, center on

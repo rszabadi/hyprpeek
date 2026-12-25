@@ -3,10 +3,10 @@
 //! The window is a program of its own, next to this one. So the module, which runs all day, doesn't
 //! carry GTK along (16 MiB), and GTK finds the environment it needs to start quickly.
 
+use std::env;
 use std::io::{self, ErrorKind, Write};
 use std::os::unix::process::CommandExt;
 use std::process::{Command, ExitCode};
-use std::{env, iter};
 
 use hyprpeek::waybar;
 
@@ -48,27 +48,37 @@ fn main() -> ExitCode {
     }
 }
 
+/// The list in this variable of the environment, and `value`.
+fn with(name: &str, value: &str) -> String {
+    match env::var(name) {
+        Ok(list) if !list.is_empty() => format!("{list},{value}"),
+        _ => value.to_owned(),
+    }
+}
+
 /// Turns this process into the window's program. Only returns if that didn't work.
 fn open_window() -> io::Result<()> {
     let program = env::current_exe()?.with_file_name("hyprpeek-window");
     let mut window = Command::new(&program);
+    // Keeps the name it was started with, so the autostart list finds it.
+    window.arg0("hyprpeek");
     // GTK reads its own stylesheet and the user's whole icon theme before it asks us anything.
     // Without a theme it does neither: widgets.css and data/icons.rs do that part.
     window.env("GTK_THEME", "Empty");
     // Loading a graphics driver takes longer than all the rest and costs 80 MiB. With this set by the
     // user, it's their choice.
     if env::var_os("GSK_RENDERER").is_none() {
-        // On X11 GTK would load the driver anyway, hence the second one.
-        let disabled = env::var("GDK_DISABLE").ok();
-        let disabled: Vec<&str> = disabled
-            .as_deref()
-            .into_iter()
-            .chain(iter::once("gl"))
-            .collect();
-        window
-            .env("GSK_RENDERER", "cairo")
-            .env("GDK_DISABLE", disabled.join(","));
+        window.env("GSK_RENDERER", "cairo");
+        // On X11 GTK would load the driver anyway.
+        window.env("GDK_DISABLE", with("GDK_DISABLE", "gl"));
     }
+    // Hyprland blurs what is behind a see-through window by itself. But not once a program knows how to
+    // ask for it, and GTK 4.24 only asks when it also calculates a blur of its own: five times the CPU.
+    let asks_for_blur = "ext_background_effect_manager_v1";
+    window.env(
+        "GDK_WAYLAND_DISABLE",
+        with("GDK_WAYLAND_DISABLE", asks_for_blur),
+    );
     // GTK opens all of GStreamer in case somebody shows a video. Modules for keyboard input lie in the
     // same place, but on Wayland the desktop does that part.
     if env::var_os("WAYLAND_DISPLAY").is_some() && env::var_os("GTK_IM_MODULE").is_none() {

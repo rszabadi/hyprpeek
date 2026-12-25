@@ -202,14 +202,16 @@ impl MainWindow {
 }
 
 fn send(target: &Target, signal: Signal) -> String {
+    // Not how many: the rest of a tree often goes by itself, before its turn.
     let (sent, failed) = signal_processes(&target.procs, signal);
-    let count = plural(sent as u64, "process", "es");
+    let name = &target.name;
     let message = if signal == Signal::TERM {
-        format!("Asked {count} to quit")
+        format!("Asked {name} to quit")
     } else {
-        format!("Force ended {count}")
+        format!("Force ended {name}")
     };
     match failed.first() {
+        Some(first) if sent == 0 => format!("Could not end {name}: {first}"),
         Some(first) => format!("{message}. {} failed: {first}", failed.len()),
         None => message,
     }

@@ -109,7 +109,8 @@ fn what_it_gives(props: &Properties) -> Option<Kind> {
     if class.starts_with("Audio/Sink") {
         return Some(Kind::DesktopAudio); // what the speakers play
     }
-    if class.starts_with("Video/Source") {
+    // Hyprland and sway offer the screen like a device, GNOME and KDE as the stream of a program.
+    if class.starts_with("Video/Source") || class == "Stream/Output/Video" {
         // A video source that isn't a camera device is a screen share in practice.
         let is_camera = text(props, "media.role") == "Camera"
             || ["v4l2", "libcamera"].contains(&text(props, "device.api"));

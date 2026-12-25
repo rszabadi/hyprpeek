@@ -172,8 +172,9 @@ impl MainWindow {
             self.panels.each_ref().map(|panel| &panel.widget);
         self.side.append(memory);
         self.side.append(gpu);
-        privacy.set_hexpand(false); // the names in the windows panel need the room more
-        self.side.set_hexpand(false);
+        if let Some(body) = gpu.last_child() {
+            body.set_vexpand(true); // the one next to it may be taller
+        }
         cpu.set_hexpand(true);
         let top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         top.set_vexpand(false); // said on purpose: the panels inside would make it grow
@@ -258,11 +259,26 @@ impl MainWindow {
         if self.is_narrow.replace(is_narrow) != is_narrow {
             self.set_narrow(is_narrow);
         }
-        let (top, bottom) = if is_narrow {
-            (SIDE_WIDTH_NARROW, -1)
+        // The cpu and the names in the windows panel need the room more. Without them the rest gets it,
+        // and memory and gpu fit next to each other.
+        let no_cpu = self.is_hidden(state::Panel::Cpu);
+        self.side.set_hexpand(is_narrow || no_cpu);
+        self.side.set_homogeneous(no_cpu);
+        self.side.set_orientation(if no_cpu {
+            gtk::Orientation::Horizontal
         } else {
-            (side, side)
+            gtk::Orientation::Vertical
+        });
+        let no_windows = self.is_hidden(state::Panel::Windows);
+        self.panel(state::Panel::Privacy)
+            .widget
+            .set_hexpand(no_windows);
+        let top = if is_narrow || no_cpu {
+            SIDE_WIDTH_NARROW
+        } else {
+            side
         };
+        let bottom = if is_narrow { -1 } else { side };
         for (panel, width) in [
             (state::Panel::Memory, top),
             (state::Panel::Gpu, top),
@@ -293,7 +309,6 @@ impl MainWindow {
         } else {
             gtk::Orientation::Horizontal
         });
-        self.side.set_hexpand(is_narrow);
         // Under the windows there is room for the three headings; open one to see more.
         self.privacy.widget.set_vexpand(!is_narrow);
         self.privacy.widget.set_propagate_natural_height(is_narrow);
@@ -475,7 +490,15 @@ impl MainWindow {
                 })
                 .collect();
         });
+        // GTK would move the keyboard from a hidden panel to the filter, and type the next key there.
+        let focus = || GtkWindowExt::focus(&self.window);
+        if focus().is_some_and(|focus| focus.is_ancestor(&self.panel(panel).widget)) {
+            GtkWindowExt::set_focus(&self.window, None::<&gtk::Widget>);
+        }
         self.show_panels();
+        if focus().is_none() && !self.is_hidden(state::Panel::Windows) {
+            self.windows.table.view.grab_focus();
+        }
         if panel == state::Panel::Privacy {
             self.refresh_everything(); // it isn't read while hidden, so what it shows is old
         }

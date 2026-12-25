@@ -106,6 +106,8 @@ fn sources_are_told_apart_by_their_class() {
     assert_eq!(gives("Video/Source", "media.role", "Camera"), camera);
     assert_eq!(gives("Video/Source", "device.api", "libcamera"), camera);
     assert_eq!(gives("Video/Source/Virtual", "", ""), Some(Kind::Screen));
+    // GNOME 51 while it shares the screen.
+    assert_eq!(gives("Stream/Output/Video", "", ""), Some(Kind::Screen));
     assert_eq!(gives("Stream/Output/Audio", "", ""), None);
     assert_eq!(what_it_gives(&Properties::new()), None);
 }

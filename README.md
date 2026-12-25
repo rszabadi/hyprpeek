@@ -24,10 +24,10 @@ Everything is on one screen, in five panels.
 
 | Desktop | Grouped by window | Tested |
 | --- | --- | --- |
-| Hyprland | Yes | 0.55 on Debian 13 |
-| sway | Yes | Only sway 1.10 without a screen (headless), not in daily use |
+| Hyprland | Yes | 0.55 on Debian 13, and 0.57 on Arch Linux in a test window |
+| sway | Yes | Only in a test window (1.10 and 1.12), not in daily use |
 | X11 (Cinnamon, XFCE, MATE...) | Yes | Only Cinnamon on Debian 13 |
-| GNOME, KDE and others on Wayland | No, you get a plain process list | Not yet |
+| GNOME, KDE and others on Wayland | No, you get a plain process list | Only GNOME 51 and KDE's KWin 6.8, in a test window |
 
 The other panels don't depend on the desktop.
 
@@ -131,7 +131,7 @@ The tooltip lists every app and what it uses. The CSS class is `recording`. Wayb
 
 ## Known limits
 
-- Screen share, Flatpak apps that record and apps that use the camera through PipeWire are not tested yet. Neither are old X11 apps on sway.
+- Screen share is only tested on GNOME. Flatpak apps that record and apps that use the camera through PipeWire are not tested yet, and neither are old X11 apps on sway.
 - Programs that record the screen directly (gpu-screen-recorder, grim) only show up if they record sound too.
 - CPU is a share of the whole processor, like in btop. One busy core out of 16 shows as 6.2%.
 - There is no gpu panel for Intel cards, nor for NVIDIA cards with the free nouveau driver.
