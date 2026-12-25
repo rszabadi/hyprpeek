@@ -29,6 +29,13 @@ fn wait_until(pid: u32, mut is_there: impl FnMut(Stat) -> bool) {
     });
 }
 
+/// A process that does nothing. While it starts it can look like that too, for a moment.
+fn asleep() -> Running {
+    let child = Running::start("sleep", &["60"]);
+    wait_until(child.pid(), |stat| stat.state == b'S');
+    child
+}
+
 /// Waits until a busy process has used the CPU for so many hundredths of a second.
 fn let_it_work(pid: u32, ticks: u64) {
     let mut start = None;
@@ -196,11 +203,11 @@ fn seen(sampler: &mut Sampler, pid: u32) -> &mut Seen {
 
 #[test]
 fn an_idle_process_costs_one_open_file() {
-    let idle = Running::start("sleep", &["60"]);
+    let idle = asleep();
     let busy = Running::start("sh", &["-c", "while :; do :; done"]);
     let mut sampler = Sampler::default();
     sampler.list_processes().unwrap();
-    // Until it has started, and was looked at closely while it did nothing.
+    // Until it was looked at closely while it did nothing.
     while seen(&mut sampler, idle.pid()).details.is_some() {
         sampler.list_processes().unwrap();
     }
@@ -234,10 +241,10 @@ fn a_process_that_stops_goes_back_to_0_percent() {
 
 #[test]
 fn what_a_short_cut_missed_is_put_right_in_a_while() {
-    let child = Running::start("sleep", &["60"]);
+    let child = asleep();
     let mut sampler = Sampler::default();
     let mut right = find(&mut sampler, child.pid());
-    // Until it has started, and was looked at closely while it did nothing.
+    // Until it was looked at closely while it did nothing.
     while seen(&mut sampler, child.pid()).details.is_some() {
         right = find(&mut sampler, child.pid());
     }
