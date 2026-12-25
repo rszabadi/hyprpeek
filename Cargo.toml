@@ -1,6 +1,6 @@
 [package]
 name = "hyprpeek"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.92"
 description = "Fast, lightweight task manager that groups processes by window"

@@ -23,14 +23,20 @@ sudo dnf copr enable rmihai/hyprpeek
 sudo dnf install hyprpeek
 ```
 
-On Arch Linux and Debian 13, download the package from the [latest release](https://github.com/rszabadi/hyprpeek/releases/latest), then:
+On Debian 13:
 
 ```bash
-sudo pacman -U ./hyprpeek-*.pkg.tar.zst   # Arch Linux
-sudo apt install ./hyprpeek_*.deb         # Debian 13
+sudo wget -O /etc/apt/keyrings/hyprpeek.asc https://raw.githubusercontent.com/rszabadi/hyprpeek/main/packaging/hyprpeek.asc
+echo "deb [signed-by=/etc/apt/keyrings/hyprpeek.asc] https://github.com/rszabadi/hyprpeek/releases/latest/download/ ./" | sudo tee /etc/apt/sources.list.d/hyprpeek.list
+sudo apt update
+sudo apt install hyprpeek
 ```
 
-The AUR and an apt repository are planned.
+On Arch Linux, download the package from the [latest release](https://github.com/rszabadi/hyprpeek/releases/latest) until it is in the AUR:
+
+```bash
+sudo pacman -U ./hyprpeek-*.pkg.tar.zst
+```
 
 ### Build it yourself
 

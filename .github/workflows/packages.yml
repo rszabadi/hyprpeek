@@ -1,5 +1,6 @@
 # Builds the package of each system with its own tools, which runs the tests too, then installs and starts it.
-# A tag like v0.1.0 also makes a draft of the release with the three packages in it.
+# A tag like v0.1.0 also makes a draft of the release with the three packages in it, and the two files that
+# apt needs to use the latest release as its repository.
 name: packages
 on: [push, pull_request]
 
@@ -91,9 +92,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: packages
+      - run: |
+          sudo apt-get update && sudo apt-get install -y apt-utils
+          echo "$APT_KEY" | gpg --batch --import
+          packaging/apt.sh packages/Debian
+        env:
+          APT_KEY: ${{ secrets.APT_KEY }}
       - run: |
           find packages -type f -exec sha256sum {} +
           find packages -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft \

@@ -1,6 +1,6 @@
 # Maintainer: rszabadi
 pkgname=hyprpeek
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Fast, lightweight task manager that groups processes by window"
 arch=('x86_64')

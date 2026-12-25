@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 
 Name:           hyprpeek
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Fast, lightweight task manager that groups processes by window
 # The second part is for the Rust libraries inside, see THIRD-PARTY.txt.

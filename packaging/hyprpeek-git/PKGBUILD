@@ -1,6 +1,6 @@
 # Maintainer: rszabadi
 pkgname=hyprpeek-git
-pkgver=0.1.0.r0.g0000000 # makepkg writes the real one
+pkgver=0.1.1.r0.g0000000 # makepkg writes the real one
 pkgrel=1
 pkgdesc="Fast, lightweight task manager that groups processes by window"
 arch=('x86_64')
