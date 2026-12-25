@@ -16,15 +16,21 @@ The grouping works on Hyprland, sway and X11 desktops. On GNOME and KDE with Way
 
 ## Install
 
-Download the package for your system from the [latest release](https://github.com/rszabadi/hyprpeek/releases/latest), then:
+On Fedora:
+
+```bash
+sudo dnf copr enable rmihai/hyprpeek
+sudo dnf install hyprpeek
+```
+
+On Arch Linux and Debian 13, download the package from the [latest release](https://github.com/rszabadi/hyprpeek/releases/latest), then:
 
 ```bash
 sudo pacman -U ./hyprpeek-*.pkg.tar.zst   # Arch Linux
-sudo dnf install ./hyprpeek-*.rpm         # Fedora 45
 sudo apt install ./hyprpeek_*.deb         # Debian 13
 ```
 
-The AUR and repositories for dnf and apt are planned.
+The AUR and an apt repository are planned.
 
 ### Build it yourself
 
