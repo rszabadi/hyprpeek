@@ -51,12 +51,12 @@ Recommends: hwdata
 Section: utils
 Priority: optional
 Homepage: https://github.com/rszabadi/hyprpeek
-Description: task manager for Hyprland, with processes grouped by window
+Description: fast, lightweight task manager that groups processes by window
  Shows the processes under the window they belong to, and ends a window with
  everything that it started. Also shows which programs use the microphone, the
  camera and the network, and what starts by itself after the login.
  .
- It also knows the windows of sway and of X11 desktops, and comes with a module
+ It knows the windows of Hyprland, sway and X11 desktops, and comes with a module
  for waybar.
 END
 (cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)

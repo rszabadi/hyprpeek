@@ -2,7 +2,7 @@
 pkgname=hyprpeek-git
 pkgver=0.1.0.r0.g0000000 # makepkg writes the real one
 pkgrel=1
-pkgdesc="Task manager for Hyprland: processes grouped by window, plus a privacy view"
+pkgdesc="Fast, lightweight task manager that groups processes by window"
 arch=('x86_64')
 url="https://github.com/rszabadi/hyprpeek"
 license=('GPL-3.0-or-later')

@@ -7,7 +7,7 @@
 Name:           hyprpeek
 Version:        0.1.0
 Release:        1%{?dist}
-Summary:        Task manager for Hyprland, with processes grouped by window
+Summary:        Fast, lightweight task manager that groups processes by window
 # The second part is for the Rust libraries inside, see THIRD-PARTY.txt.
 License:        GPL-3.0-or-later AND MIT
 URL:            https://github.com/rszabadi/hyprpeek
@@ -25,7 +25,7 @@ Shows the processes under the window they belong to, and ends a window with
 everything that it started. Also shows which programs use the microphone, the
 camera and the network, and what starts by itself after the login.
 
-It also knows the windows of sway and of X11 desktops, and comes with a module
+It knows the windows of Hyprland, sway and X11 desktops, and comes with a module
 for waybar.
 
 %prep

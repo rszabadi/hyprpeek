@@ -1,8 +1,8 @@
 # hyprpeek
 
-A task manager for Hyprland that groups processes by window. It also shows what is using your microphone, camera, screen and network.
+A fast, lightweight task manager for Linux that groups processes by window. It also shows what is using your microphone, camera, screen and network.
 
-It works on sway and X11 desktops too. It's made with GTK 4, opens in about 0.1 seconds, and you can change how everything looks with CSS. It started as a Python prototype, and I translated it to Rust with the help of AI.
+The grouping works on Hyprland, sway and X11 desktops. On GNOME and KDE with Wayland you get a normal process list. It's made with GTK 4, opens in about 0.1 seconds, and you can change how everything looks with CSS. It started as a Python prototype, and I translated it to Rust with the help of AI.
 
 ![hyprpeek with sample data](docs/overview.png)
 

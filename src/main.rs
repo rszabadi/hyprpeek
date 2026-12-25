@@ -12,7 +12,7 @@ use hyprpeek::waybar;
 
 const VERSION: &str = concat!("hyprpeek ", env!("CARGO_PKG_VERSION"), "\n");
 const HELP: &str = "\
-Task manager for Hyprland: processes grouped by window, plus a privacy view.
+Fast, lightweight task manager that groups processes by window.
 
 Usage: hyprpeek [option]
 
