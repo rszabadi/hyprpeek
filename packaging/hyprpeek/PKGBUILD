@@ -10,6 +10,7 @@ depends=('gcc-libs' 'glibc' 'gtk4' 'hwdata')
 makedepends=('cargo')
 optdepends=('nvidia-utils: the gpu panel for NVIDIA cards')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+options=('!debug') # it would be an empty package
 sha256sums=('SKIP') # updpkgsums fills this in once the tag is on GitHub
 
 prepare() {

@@ -154,6 +154,8 @@ cargo test
 cargo clippy --all-targets -- -D warnings
 ```
 
+GitHub builds the packages for Arch, Fedora and Debian after every change, runs the tests there, installs them and starts the program.
+
 There are two programs: `hyprpeek` is the command and the waybar module, `hyprpeek-window` the window that it opens. They have to be in the same folder.
 
 ## License

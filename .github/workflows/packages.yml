@@ -1,0 +1,74 @@
+# Builds the package of each system with its own tools, which runs the tests too, then installs and starts it.
+name: packages
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Arch
+            image: archlinux:base-devel
+            prepare: pacman -Syu --noconfirm git gtk4 hwdata rust xorg-server-xvfb
+            # makepkg refuses to run as root. The -git package only differs in where its source comes from.
+            build: |
+              git archive --prefix=hyprpeek-$VERSION/ -o packaging/hyprpeek/hyprpeek-$VERSION.tar.gz HEAD
+              git describe --tags 2> /dev/null || git tag v$VERSION
+              useradd -m builder
+              chown -R builder .
+              export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.file://$PWD.insteadOf GIT_CONFIG_VALUE_0=https://github.com/rszabadi/hyprpeek.git
+              sudo -Eu builder HOME=/home/builder makepkg --dir packaging/hyprpeek-git --nobuild
+              sudo -Eu builder HOME=/home/builder makepkg --dir packaging/hyprpeek
+              pacman -U --noconfirm packaging/hyprpeek/hyprpeek-$VERSION-*.pkg.tar.zst
+
+          - system: Fedora
+            image: fedora:latest
+            prepare: dnf install -y git rpm-build xorg-x11-server-Xvfb 'dnf-command(builddep)'
+            build: |
+              dnf builddep -y packaging/hyprpeek.spec
+              mkdir -p rpm/SOURCES
+              git archive --prefix=hyprpeek-$VERSION/ -o rpm/SOURCES/v$VERSION.tar.gz HEAD
+              rpmbuild -bb --define "_topdir $PWD/rpm" packaging/hyprpeek.spec
+              dnf install -y rpm/RPMS/*/*.rpm
+
+          - system: Debian
+            image: debian:stable
+            prepare: apt-get update && apt-get install -y build-essential git hwdata libgtk-4-dev rustup xauth xvfb && rustup default stable
+            build: |
+              cargo fmt --check
+              cargo clippy --locked --all-targets -- -D warnings
+              cargo test --locked
+              make
+              packaging/deb.sh
+              apt-get install -y ./hyprpeek_$VERSION-*.deb
+    steps:
+      - run: ${{ matrix.prepare }}
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the -git package takes its version from the tags
+      - name: Build, test and install
+        run: |
+          git config --global --add safe.directory '*'
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          ${{ matrix.build }}
+      - name: Start it
+        run: |
+          hyprpeek --version
+          status=0; xvfb-run -a timeout 10 hyprpeek || status=$?
+          test $status = 124 # it was still running

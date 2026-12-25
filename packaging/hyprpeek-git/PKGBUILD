@@ -12,6 +12,7 @@ optdepends=('nvidia-utils: the gpu panel for NVIDIA cards')
 provides=('hyprpeek')
 conflicts=('hyprpeek')
 source=("git+$url.git")
+options=('!debug') # it would be an empty package
 sha256sums=('SKIP')
 
 pkgver() {
