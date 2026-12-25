@@ -1,0 +1,102 @@
+//! Windows, and the processes behind each of them.
+
+use std::collections::HashMap;
+
+use super::processes::Proc;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Window {
+    /// What the desktop calls it: Hyprland's address, or the id that sway or the X server gave it.
+    pub id: u64,
+    /// None when the owning process is unknown.
+    pub pid: Option<u32>,
+    pub app_class: String,
+    pub title: String,
+    /// Display name, e.g. "2" or "special:magic".
+    pub workspace: String,
+    /// None for workspaces without a number (Hyprland >= 0.57 omits it, X11 "all").
+    pub workspace_id: Option<i64>,
+}
+
+/// Tells a group from the others, and stays the same from one sample to the next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Key {
+    Process(u32),
+    /// Its process is unknown.
+    Window(u64),
+}
+
+/// The windows owned by one process, and the process tree behind them.
+#[derive(Debug, PartialEq)]
+pub struct WindowGroup {
+    pub key: Key,
+    pub windows: Vec<Window>,
+    /// (depth, process), root first.
+    pub procs: Vec<(usize, Proc)>,
+}
+
+impl WindowGroup {
+    pub fn cpu_percent(&self) -> f64 {
+        self.procs.iter().map(|(_, p)| p.cpu_percent).sum()
+    }
+
+    pub fn memory(&self) -> u64 {
+        self.procs.iter().map(|(_, p)| p.memory).sum()
+    }
+}
+
+/// Assign every process to the nearest ancestor that owns a window.
+///
+/// Returns (groups, background). Windows of the same process share one group.
+/// A tree stops where another window's owner begins, so a browser started from
+/// a terminal is listed under the browser and not under the terminal.
+/// `background` holds the processes that belong to no window.
+pub fn group_by_window(procs: Vec<Proc>, windows: Vec<Window>) -> (Vec<WindowGroup>, Vec<Proc>) {
+    let by_pid: HashMap<u32, usize> = (0..).zip(&procs).map(|(i, p)| (p.pid, i)).collect();
+    let mut children: HashMap<u32, Vec<(u32, usize)>> = HashMap::new();
+    for (i, p) in procs.iter().enumerate() {
+        children.entry(p.ppid).or_default().push((p.pid, i));
+    }
+
+    let mut groups: Vec<WindowGroup> = Vec::new();
+    for window in windows {
+        let owner = window.pid.filter(|pid| by_pid.contains_key(pid));
+        let key = owner.map_or(Key::Window(window.id), Key::Process);
+        match groups.iter_mut().find(|group| group.key == key) {
+            Some(group) => group.windows.push(window),
+            None => groups.push(WindowGroup {
+                key,
+                windows: vec![window],
+                procs: Vec::new(),
+            }),
+        }
+    }
+
+    // A process moves out of here and into its group, which also ends the walk if a stale
+    // sample has a circle in it.
+    let mut procs: Vec<Option<Proc>> = procs.into_iter().map(Some).collect();
+    let owners: Vec<Key> = groups.iter().map(|group| group.key).collect();
+    for group in &mut groups {
+        let Key::Process(pid) = group.key else {
+            continue;
+        };
+        let mut waiting = vec![(0, by_pid[&pid])];
+        while let Some((depth, i)) = waiting.pop() {
+            let Some(p) = procs[i].take() else {
+                continue;
+            };
+            let kids = children.entry(p.pid).or_default();
+            // The last one is taken first, so this visits children in pid order, depth-first.
+            kids.sort_unstable_by(|a, b| b.cmp(a));
+            let kids = kids
+                .iter()
+                .filter(|(pid, _)| !owners.contains(&Key::Process(*pid)));
+            waiting.extend(kids.map(|&(_, i)| (depth + 1, i)));
+            group.procs.push((depth, p));
+        }
+    }
+    (groups, procs.into_iter().flatten().collect())
+}
+
+#[cfg(test)]
+mod tests;

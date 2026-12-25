@@ -1,0 +1,24 @@
+/* Rosé Pine (rosepinetheme.com, MIT licence): muted purples, rose and pine. */
+@define-color app_bg #191724;          /* base */
+@define-color app_raised #1f1d2e;      /* surface */
+@define-color app_line #26233a;        /* overlay */
+@define-color app_border mix(#26233a, #6e6a86, 0.35);  /* overlay towards muted */
+@define-color app_fg #e0def4;          /* text */
+@define-color app_dim #908caa;         /* subtle */
+@define-color app_accent #c4a7e7;      /* iris */
+@define-color app_accent2 #9ccfd8;     /* foam */
+@define-color app_on_accent #191724;
+@define-color app_danger #eb6f92;      /* love */
+
+/* Graphs and meters, from quiet to busy: pine, gold, love */
+@define-color graph_low #31748f;
+@define-color graph_mid #f6c177;
+@define-color graph_high #eb6f92;
+
+/* Panel borders: iris, foam, rose and love, toned down */
+@define-color box_cpu mix(@app_bg, #c4a7e7, 0.45);
+@define-color box_mem mix(@app_bg, #9ccfd8, 0.45);
+@define-color box_proc mix(@app_bg, #ebbcba, 0.45);
+@define-color box_privacy mix(@app_bg, #eb6f92, 0.45);
+
+:root { --app-radius: 10px; }

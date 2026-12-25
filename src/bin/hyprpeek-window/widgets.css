@@ -1,0 +1,262 @@
+/*
+ * How the widgets look, as far as they are used here. GTK's own theme takes longer to read than
+ * everything else at the start, so `hyprpeek` starts this program without it (GTK_THEME=Empty).
+ * Colours: see style.css and the themes.
+ */
+
+/* --- Windows ---------------------------------------------------------------- */
+
+window {
+  background-color: @app_bg;
+  color: @app_fg;
+}
+
+window.csd {
+  border-radius: 12px;
+  outline: 1px solid alpha(@app_fg, 0.07);
+  outline-offset: -1px;
+  box-shadow: 0 1px 3px 0 alpha(black, 0.12), 0 3px 9px 1px alpha(black, 0.5);
+}
+
+window.csd:backdrop { box-shadow: 0 1px 3px 0 alpha(black, 0.12), 0 3px 9px 1px alpha(black, 0.25); }
+
+window.csd.maximized,
+window.csd.fullscreen,
+window.csd.tiled,
+window.csd.tiled-top,
+window.csd.tiled-left,
+window.csd.tiled-right,
+window.csd.tiled-bottom {
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+/* A desktop without a compositor can't show what lies behind a shadow */
+window.solid-csd {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 4px mix(@app_bg, @app_fg, 0.1);
+}
+
+headerbar > windowhandle > box { padding: 6px; }
+headerbar box.start > * { margin-right: 6px; }
+headerbar box.end > * { margin-left: 6px; }
+
+/* Not in front: the header fades */
+headerbar:backdrop > windowhandle { filter: opacity(0.5); }
+
+/* --- What has the keyboard ---------------------------------------------------- */
+
+button:focus-visible,
+modelbutton:focus-visible,
+row:focus-visible {
+  outline: 2px solid alpha(@app_accent, 0.5);
+  outline-offset: -2px;
+}
+
+button.suggested-action:focus-visible { outline-offset: 1px; }
+
+/* --- Buttons ------------------------------------------------------------------- */
+
+button {
+  min-width: 16px;
+  min-height: 24px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.1);
+  font-weight: bold;
+  transition: background-color 150ms ease-out;
+}
+
+button.image-button { min-width: 24px; }
+button.flat { background: none; }
+
+button.circular {
+  min-width: 34px;
+  padding: 5px 0;
+  border-radius: 100%;
+}
+
+button:disabled { filter: opacity(0.5); }
+button:hover { background-color: alpha(currentColor, 0.15); }
+
+button:active,
+button:checked { background-color: alpha(currentColor, 0.3); }
+
+button.suggested-action {
+  background-color: @app_accent;
+  color: @app_on_accent;
+}
+
+button.suggested-action:hover { background-color: mix(@app_accent, @app_on_accent, 0.1); }
+button.suggested-action:active { background-color: mix(@app_accent, black, 0.2); }
+
+button.destructive-action {
+  background-color: alpha(currentColor, 0.15);
+  color: mix(@app_danger, @app_fg, 0.25);
+}
+
+button.destructive-action:hover { background-color: alpha(currentColor, 0.2); }
+button.destructive-action:active { background-color: alpha(currentColor, 0.35); }
+
+windowcontrols > button {
+  min-width: 24px;
+  padding: 5px;
+  background: none;
+}
+
+windowcontrols > button > image {
+  padding: 4px;
+  border-radius: 100%;
+  background-color: alpha(currentColor, 0.1);
+}
+
+windowcontrols > button:hover > image { background-color: alpha(currentColor, 0.15); }
+windowcontrols > button:active > image { background-color: alpha(currentColor, 0.3); }
+
+/* --- The filter ------------------------------------------------------------------ */
+
+entry {
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.1);
+  border-spacing: 6px;
+  caret-color: currentColor;
+}
+
+entry:focus-within {
+  outline: 2px solid alpha(@app_accent, 0.5);
+  outline-offset: -2px;
+}
+
+entry > image { filter: opacity(0.7); }
+entry > image:last-child:hover { filter: none; }
+entry > text > placeholder { opacity: 0.55; }
+
+entry > text > selection {
+  background-color: alpha(@app_accent, 0.3);
+}
+
+/* --- Tables and lists -------------------------------------------------------------- */
+
+columnview > header > button { min-height: 24px; }
+
+columnview > header > button > box {
+  border-spacing: 6px;
+  font-size: 0.82em;
+  font-weight: bold;
+}
+
+sort-indicator { min-width: 16px; min-height: 16px; }
+sort-indicator.ascending { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
+sort-indicator.descending { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+
+/* All four sides get the colour: where they differ, GTK draws a gradient, even if it can't be seen */
+columnview > listview > row > cell { border: 0 solid transparent; }
+columnview > listview > row > cell:not(:first-child) { border-left-width: 1px; }
+
+list > row { transition: background-color 150ms ease-out; }
+list > row:hover { background-color: alpha(currentColor, 0.04); }
+list > row:active { background-color: alpha(currentColor, 0.08); }
+
+.heading { font-weight: bold; }
+
+/* --- Scrollbars ---------------------------------------------------------------------- */
+
+scrollbar > range > trough { margin: 9px 4px; }
+
+/* The border can't be seen, but it makes the slider easier to grab */
+scrollbar > range > trough > slider {
+  min-width: 3px;
+  min-height: 59px;
+  margin: -8px;
+  border: 8px solid transparent;
+  border-radius: 99px;
+  background-color: alpha(currentColor, 0.2);
+  background-clip: padding-box;
+}
+
+scrollbar.hovering > range > trough {
+  border-radius: 99px;
+  background-color: alpha(currentColor, 0.1);
+}
+
+scrollbar.hovering > range > trough > slider { min-width: 8px; }
+scrollbar > range > trough > slider:hover { background-color: alpha(currentColor, 0.4); }
+scrollbar > range > trough > slider:active { background-color: alpha(currentColor, 0.6); }
+
+/* --- Menus and tooltips ------------------------------------------------------------------ */
+
+popover > contents {
+  padding: 8px;
+  border: 1px solid alpha(black, 0.14);
+  background-color: @app_raised;
+  color: @app_fg;
+  box-shadow: 0 1px 5px 1px alpha(black, 0.09), 0 2px 14px 3px alpha(black, 0.05);
+}
+
+popover > arrow {
+  min-width: 20px;
+  min-height: 10px;
+  background-color: @app_raised;
+}
+
+popover.menu > contents { padding: 6px; }
+
+modelbutton {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+}
+
+modelbutton:hover,
+modelbutton:selected { background-color: alpha(currentColor, 0.1); }
+
+modelbutton:active { background-color: alpha(currentColor, 0.16); }
+modelbutton:disabled { filter: opacity(0.5); }
+
+tooltip > box {
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid alpha(white, 0.1);
+  background-color: alpha(black, 0.8);
+  color: white;
+}
+
+/* --- Dialogs, messages ---------------------------------------------------------------------- */
+
+dialog {
+  background-color: @dimming;
+  animation: appear 150ms ease-out;
+}
+
+@keyframes appear { from { opacity: 0; } }
+
+sheet {
+  min-width: 252px;
+  padding: 32px 24px 24px;
+  border-spacing: 12px;
+  background-color: @app_raised;
+  color: @app_fg;
+  box-shadow: 0 2px 8px 2px alpha(black, 0.13), 0 3px 20px 10px alpha(black, 0.09);
+}
+
+sheet > .title-2 { font-size: 1.36em; font-weight: 800; }
+sheet > .body { margin-bottom: 10px; }
+sheet > button { padding: 10px 20px; }
+
+toast {
+  margin: 12px 12px 24px;
+  padding: 6px;
+  border-spacing: 6px;
+  box-shadow: 0 2px 8px 2px alpha(black, 0.13);
+}
+
+toast > label { margin: 0 6px 0 12px; }
+
+banner {
+  min-height: 31px;
+  padding: 6px;
+  background-color: mix(@app_bg, @app_fg, 0.15);
+}

@@ -1,0 +1,23 @@
+/* Gruvbox dark, medium contrast. */
+@define-color app_bg #282828;          /* bg0 */
+@define-color app_raised #3c3836;      /* bg1 */
+@define-color app_line #3c3836;        /* bg1 */
+@define-color app_border #504945;      /* bg2 */
+@define-color app_fg #ebdbb2;          /* fg */
+@define-color app_dim #a89984;         /* fg4 */
+@define-color app_accent #fabd2f;      /* yellow */
+@define-color app_accent2 #8ec07c;     /* aqua */
+@define-color app_on_accent #282828;
+@define-color app_danger #fb4934;      /* red */
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #b8bb26;
+@define-color graph_mid #fabd2f;
+@define-color graph_high #fb4934;
+
+:root { --app-radius: 3px; }
+
+window,
+popover {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}

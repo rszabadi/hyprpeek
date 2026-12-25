@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stands in for NVIDIA's program in the tests, which call it through a link in a folder of their own.
+# It says what is in the file next to that link until there is none, and writes down what it was asked.
+echo "$*" >> "$0.asked"
+while cat "$0.says" 2> /dev/null; do
+    sleep 0.02
+done

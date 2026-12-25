@@ -1,0 +1,29 @@
+/*
+ * Shared by the CRT themes: one colour of glowing text on black, with scanlines.
+ * Each CRT theme defines the colours.
+ */
+
+:root { --app-radius: 0px; }
+
+window,
+popover {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}
+
+/* The glow around the letters */
+window label,
+window entry text {
+  text-shadow: 0 0 5px alpha(@app_fg, 0.45);
+}
+
+/* Scanlines over the whole window. The header lets them through. */
+window.background {
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, alpha(black, 0.28) 2px, alpha(black, 0.28) 3px);
+}
+
+headerbar { background: none; }
+
+.section,
+.panel-title {
+  text-shadow: 0 0 8px alpha(@app_accent, 0.6);
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05a45"/><stop offset="1" stop-color="#d23628"/></linearGradient>
+<linearGradient id="graph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c25f"/><stop offset="1" stop-color="#a9822f"/></linearGradient>
+<clipPath id="window"><rect x="8" y="8" width="112" height="112" rx="27"/></clipPath>
+</defs>
+<g clip-path="url(#window)">
+<rect x="8" y="8" width="112" height="112" fill="#241010"/>
+<rect x="8" y="8" width="112" height="60" fill="url(#bar)"/>
+<rect x="8" y="65" width="112" height="3" fill="#8e2219"/>
+<circle cx="41" cy="39" r="20.5" fill="#f3e4bb"/>
+<circle cx="44" cy="45" r="10.5" fill="#150c0c"/>
+<circle cx="47.5" cy="41.5" r="3" fill="#f3e4bb"/>
+<circle cx="87" cy="39" r="20.5" fill="#f3e4bb"/>
+<circle cx="84" cy="45" r="10.5" fill="#150c0c"/>
+<circle cx="87.5" cy="41.5" r="3" fill="#f3e4bb"/>
+<path d="M4 104L28 93L46 101L68 79L86 94L104 84L124 90V124H4Z" fill="url(#graph)"/>
+<path d="M4 104L28 93L46 101L68 79L86 94L104 84L124 90" fill="none" stroke="#f3dc93" stroke-width="3.500" stroke-linejoin="round"/>
+</g>
+</svg>

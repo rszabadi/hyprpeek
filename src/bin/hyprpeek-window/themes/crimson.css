@@ -1,0 +1,14 @@
+/* Crimson: the colours of my own Hyprland setup (waybar, wofi, kitty). As the default theme it only
+ * needs what style.css doesn't have already. */
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #9a7a4a;
+@define-color graph_mid #c9a84c;
+@define-color graph_high #e83333;
+
+:root { --app-radius: 0px; }
+
+window,
+popover {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}

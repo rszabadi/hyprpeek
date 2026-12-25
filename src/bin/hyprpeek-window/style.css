@@ -1,0 +1,331 @@
+/*
+ * Layout and shapes, and the colours that a theme can set (themes/*.css, a btop theme or one of the
+ * user's own). Any of them can be changed in ~/.config/hyprpeek/style.css: see docs/customization.md.
+ */
+
+:root { --app-radius: 8px; }
+
+/* The colours of Crimson, for whatever a theme leaves out */
+@define-color app_bg #0d0a0a;
+@define-color app_raised #1a0f0f;      /* popovers, dialogs, toasts */
+@define-color app_line #2a1515;        /* thin lines between things */
+@define-color app_border #6b1a1a;      /* around the panels */
+@define-color app_fg #e8d5a3;
+@define-color app_dim #9a7a4a;
+@define-color app_accent #c9a84c;      /* workspaces, headings, the panel in use */
+@define-color app_accent2 #b8433a;     /* a second one: cache */
+@define-color app_on_accent #0d0a0a;   /* text on accent coloured buttons */
+@define-color app_danger #e83333;      /* recording, end task */
+@define-color dimming alpha(black, 0.5); /* over the window while it asks something */
+
+/* Made from the ones above, unless a theme sets them too */
+@define-color panel_title @app_fg;
+@define-color panel_key @app_accent;
+@define-color box_cpu @app_border;
+@define-color box_mem @app_border;
+@define-color box_proc @app_border;
+@define-color box_privacy @app_border;
+@define-color box_gpu @box_mem;
+@define-color graph_low @app_accent;
+@define-color graph_mid mix(@app_accent, @app_danger, 0.5);
+@define-color graph_high @app_danger;
+@define-color meter_cache mix(@app_dim, @app_accent2, 0.35); /* cache is free to take back: keep it quiet */
+@define-color row_selected_bg alpha(@app_accent, 0.18);
+@define-color row_selected_fg @app_fg;
+
+.dim { color: @app_dim; }
+
+/* The header is part of the same surface: no line under it, the panels draw the lines */
+headerbar {
+  background-color: @app_bg;
+  box-shadow: none;
+  border-bottom: none;
+}
+
+.app-name {
+  padding-left: 6px;
+  color: @app_dim;
+  font-weight: bold;
+}
+
+headerbar entry {
+  min-height: 30px;
+  border-radius: var(--app-radius);
+  background-color: alpha(@app_fg, 0.06);
+}
+
+headerbar entry:focus-within {
+  outline-color: alpha(@app_accent, 0.6);
+}
+
+/* --- Panels ---------------------------------------------------------------
+ * The border is drawn in pieces (see panel.rs): the top and bottom rows are a short
+ * edge, a label and a long edge, and those edges sit half a line lower (or higher)
+ * so the line runs through the middle of the label.
+ */
+
+.panels { padding: 0 6px 6px 6px; }
+
+.panel { margin: 4px; }
+
+.panel-top > .edge,
+.panel-bottom > .edge {
+  min-width: 10px;
+  border: 0 solid @app_border;
+}
+
+.panel-top > .edge {
+  margin-top: 9px;
+  border-top-width: 1px;
+}
+
+.panel-top > .edge.start {
+  border-left-width: 1px;
+  border-top-left-radius: var(--app-radius);
+}
+
+.panel-top > .edge.end {
+  border-right-width: 1px;
+  border-top-right-radius: var(--app-radius);
+}
+
+.panel-bottom > .edge {
+  margin-bottom: 9px;
+  border-bottom-width: 1px;
+}
+
+.panel-bottom > .edge.start {
+  border-left-width: 1px;
+  border-bottom-left-radius: var(--app-radius);
+}
+
+.panel-bottom > .edge.end {
+  border-right-width: 1px;
+  border-bottom-right-radius: var(--app-radius);
+}
+
+.panel-body {
+  padding: 4px 12px 12px 12px;
+  border: 1px solid @app_border;
+  border-top: none;
+  border-radius: 0 0 var(--app-radius) var(--app-radius);
+}
+
+.panel-body.open-bottom {
+  border-bottom: none;
+  border-radius: 0;
+}
+
+.panel.proc > .panel-body,
+.panel.privacy > .panel-body {
+  padding: 0 1px;
+}
+
+.panel.privacy > .panel-body { padding-bottom: 4px; }
+
+.panel-title { padding: 0 3px 0 6px; }
+
+.panel-value,
+.panel-hints {
+  padding: 0 6px;
+}
+
+.panel-title {
+  color: @panel_title;
+  font-weight: bold;
+}
+
+.panel-key {
+  padding-right: 6px;
+  color: @panel_key;
+  font-size: 0.85em; /* like the hints: each size makes the start 2 ms slower */
+}
+
+.panel-value,
+.panel-hints {
+  color: @app_dim;
+  font-feature-settings: "tnum";
+}
+
+.panel-hints { font-size: 0.85em; }
+
+/* Each panel has its own border colour; the one you are working in lights up */
+.panel.cpu .edge, .panel.cpu > .panel-body { border-color: @box_cpu; }
+.panel.mem .edge, .panel.mem > .panel-body { border-color: @box_mem; }
+.panel.proc .edge, .panel.proc > .panel-body { border-color: @box_proc; }
+.panel.privacy .edge, .panel.privacy > .panel-body { border-color: @box_privacy; }
+.panel.gpu .edge, .panel.gpu > .panel-body { border-color: @box_gpu; }
+
+.panel:focus-within .edge,
+.panel:focus-within > .panel-body {
+  border-color: @app_accent;
+}
+
+.panel:focus-within .panel-title { color: @app_accent; }
+
+.panel.privacy.alert .panel-value {
+  color: @app_danger;
+  font-weight: bold;
+}
+
+/* --- CPU and memory -------------------------------------------------------- */
+
+.resource .value,
+.stats {
+  font-feature-settings: "tnum";
+}
+.meter.cache { color: @meter_cache; }
+
+/* --- Header buttons -------------------------------------------------------- */
+
+.end-task,
+.theme-button > button,
+.refresh-button > button {
+  min-height: 0;
+  padding: 5px 12px;
+  border-radius: var(--app-radius);
+  background: none;
+  box-shadow: none;
+  color: @app_dim;
+}
+
+.end-task:not(:disabled) {
+  background-color: alpha(@app_fg, 0.06);
+  color: @app_fg;
+}
+
+.end-task:not(:disabled):hover,
+.end-task:not(:disabled):focus-visible {
+  background-color: mix(@app_bg, @app_danger, 0.3);
+}
+
+.end-task:disabled { opacity: 0.45; }
+
+.theme-button > button { padding: 5px 8px; }
+.refresh-button > button { padding: 5px 10px; }
+
+.theme-button > button:hover,
+.theme-button > button:checked,
+.refresh-button > button:hover,
+.refresh-button > button:checked {
+  background-color: alpha(@app_fg, 0.06);
+  color: @app_fg;
+}
+
+/* --- Tables and lists ------------------------------------------------------ */
+
+columnview.table,
+columnview.table > listview,
+listview.tree {
+  background: none;
+}
+
+columnview.table > header > button {
+  padding: 6px 8px;
+  border: 0 solid @app_line;
+  border-bottom-width: 1px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: @app_dim;
+  font-weight: normal;
+}
+
+columnview.table > header > button:hover {
+  background-color: alpha(@app_fg, 0.04);
+  color: @app_fg;
+}
+
+columnview.table > header > button sort-indicator { color: @app_accent; }
+
+columnview.table > listview > row,
+listview.tree > row {
+  padding: 0;
+  border-radius: 0;
+}
+
+columnview.table > listview > row > cell { padding: 0; }
+
+columnview.table > listview > row:hover,
+listview.tree > row:hover {
+  background-color: alpha(@app_fg, 0.04);
+}
+
+columnview.table > listview > row:selected {
+  background-color: @row_selected_bg;
+  color: @row_selected_fg;
+}
+
+columnview.table > listview > row:selected .dim { color: alpha(@row_selected_fg, 0.7); }
+
+.cell {
+  min-height: 20px;
+  padding: 5px 8px;
+  font-feature-settings: "tnum";
+}
+
+.cell.name { padding: 3px 8px; }
+.cell.heading { padding-top: 10px; }
+.cell.dim { padding: 10px 8px 3px; } /* the numbers of a heading, on one line with its name */
+
+.section {
+  color: @app_accent;
+  font-weight: bold;
+}
+
+.info { font-feature-settings: "tnum"; }
+.info.recording,
+.recording {
+  color: @app_danger;
+}
+.info.running { color: @app_accent; }
+
+.empty-state { padding: 24px; }
+
+/* Busy cells are shaded */
+.heat-1 { background-color: alpha(@app_accent, 0.07); }
+.heat-2 { background-color: alpha(@app_accent, 0.15); }
+.heat-3 { background-color: alpha(@app_accent, 0.26); }
+.heat-4 { background-color: alpha(@app_accent, 0.40); }
+
+/* --- Theme menu, dialogs, toasts ------------------------------------------- */
+
+.theme-group {
+  padding: 10px 12px 4px 12px;
+  color: @app_dim;
+  font-weight: bold;
+}
+
+.theme-list {
+  min-width: 290px;
+  background: none;
+}
+
+.theme-list > row {
+  padding: 5px 10px;
+  border-radius: var(--app-radius);
+}
+
+.theme-link { margin-top: 6px; }
+.theme-link-title { font-weight: bold; }
+
+.theme-note {
+  padding: 0 12px 2px 12px;
+  font-size: 0.85em;
+}
+
+.refresh-note { font-size: 0.85em; }
+.refresh-warning { color: mix(@app_danger, @app_fg, 0.3); }
+
+toast {
+  border: 1px solid @app_border;
+  background-color: @app_raised;
+  color: @app_fg;
+}
+
+dialog sheet,
+popover > contents,
+toast,
+dialog button {
+  border-radius: var(--app-radius);
+}

@@ -1,0 +1,16 @@
+/* Phosphor: green on black, like an old terminal screen. */
+@define-color app_bg #040b06;
+@define-color app_raised #0a150c;
+@define-color app_line #0e2a14;
+@define-color app_border #15532a;
+@define-color app_fg #33ff66;
+@define-color app_dim #1d9a45;
+@define-color app_accent #8dffab;
+@define-color app_accent2 #22cc55;
+@define-color app_on_accent #040b06;
+@define-color app_danger #ff5533;      /* the one colour that isn't green: it has to stand out */
+
+/* Graphs and meters glow brighter as they get busier */
+@define-color graph_low #1d9a45;
+@define-color graph_mid #33ff66;
+@define-color graph_high #d2ffdd;

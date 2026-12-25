@@ -1,0 +1,16 @@
+/* Amber: orange on black, the other old terminal screen. */
+@define-color app_bg #0c0800;
+@define-color app_raised #170f02;
+@define-color app_line #2b1c04;
+@define-color app_border #5a3c08;
+@define-color app_fg #ffb000;
+@define-color app_dim #a87300;
+@define-color app_accent #ffd060;
+@define-color app_accent2 #ff8c1a;
+@define-color app_on_accent #0c0800;
+@define-color app_danger #ff4d2e;
+
+/* Graphs and meters glow brighter as they get busier */
+@define-color graph_low #a87300;
+@define-color graph_mid #ffb000;
+@define-color graph_high #fff0b8;

@@ -1,0 +1,501 @@
+[
+ {
+  "id": 29,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "suspended",
+   "props": {
+    "clock.id": "monotonic",
+    "clock.name": "clock.system.monotonic",
+    "clock.quantum-limit": 8192,
+    "factory.id": 10,
+    "factory.name": "support.node.driver",
+    "node.driver": true,
+    "node.group": "pipewire.dummy",
+    "node.name": "Dummy-Driver",
+    "object.id": 29,
+    "object.serial": 29,
+    "priority.driver": 20000
+   }
+  }
+ },
+ {
+  "id": 30,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "suspended",
+   "props": {
+    "clock.id": "monotonic",
+    "clock.name": "clock.system.monotonic",
+    "clock.quantum-limit": 8192,
+    "factory.id": 10,
+    "factory.name": "support.node.driver",
+    "node.driver": true,
+    "node.freewheel": true,
+    "node.group": "pipewire.freewheel",
+    "node.name": "Freewheel-Driver",
+    "object.id": 30,
+    "object.serial": 30,
+    "priority.driver": 19000
+   }
+  }
+ },
+ {
+  "id": 32,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "WirePlumber",
+    "application.process.binary": "wireplumber",
+    "application.process.id": 1238,
+    "clock.power-of-two-quantum": true,
+    "config.name": "/usr/share/wireplumber/wireplumber.conf",
+    "core.name": "pipewire-root-1238",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 2,
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 32,
+    "object.serial": 32,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1238,
+    "pipewire.sec.socket": "pipewire-0",
+    "pipewire.sec.uid": 0,
+    "settings.check-quantum": false,
+    "settings.check-rate": false,
+    "wireplumber.daemon": true,
+    "wireplumber.export-core": true,
+    "wireplumber.script-engine": "lua-scripting"
+   }
+  }
+ },
+ {
+  "id": 33,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "WirePlumber [export]",
+    "application.process.binary": "wireplumber",
+    "application.process.id": 1238,
+    "clock.power-of-two-quantum": true,
+    "config.name": "/usr/share/wireplumber/wireplumber.conf",
+    "core.name": "pipewire-root-1238",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 2,
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 33,
+    "object.serial": 33,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1238,
+    "pipewire.sec.socket": "pipewire-0",
+    "pipewire.sec.uid": 0,
+    "settings.check-quantum": false,
+    "settings.check-rate": false,
+    "wireplumber.daemon": true,
+    "wireplumber.export-core": true,
+    "wireplumber.script-engine": "lua-scripting"
+   }
+  }
+ },
+ {
+  "id": 37,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "pipewire",
+    "application.process.binary": "pipewire",
+    "application.process.id": 1248,
+    "clock.power-of-two-quantum": true,
+    "config.name": "pipewire-pulse.conf",
+    "core.name": "pipewire-root-1248",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 2,
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 37,
+    "object.serial": 37,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1248,
+    "pipewire.sec.socket": "pipewire-0",
+    "pipewire.sec.uid": 0,
+    "settings.check-quantum": false,
+    "settings.check-rate": false
+   }
+  }
+ },
+ {
+  "id": 38,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "suspended",
+   "props": {
+    "audio.adapt.follower": "",
+    "audio.channels": 2,
+    "audio.position": "FL,FR",
+    "audio.rate": 48000,
+    "client.id": 37,
+    "clock.quantum-limit": 8192,
+    "factory.id": 18,
+    "factory.mode": "merge",
+    "factory.name": "support.null-audio-sink",
+    "library.name": "audioconvert/libspa-audioconvert",
+    "media.class": "Audio/Sink",
+    "monitor.channel-volumes": true,
+    "node.description": "Dummy Output",
+    "node.driver": true,
+    "node.name": "auto_null",
+    "node.virtual": true,
+    "object.id": 38,
+    "object.serial": 38
+   }
+  }
+ },
+ {
+  "id": 44,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "running",
+   "props": {
+    "audio.adapt.follower": "",
+    "audio.position": "[FL FR]",
+    "clock.quantum-limit": 8192,
+    "factory.id": 18,
+    "factory.mode": "merge",
+    "factory.name": "support.null-audio-sink",
+    "library.name": "audioconvert/libspa-audioconvert",
+    "media.class": "Audio/Source/Virtual",
+    "node.description": "Fake Mic",
+    "node.driver": true,
+    "node.name": "fake-mic",
+    "object.id": 44,
+    "object.linger": true,
+    "object.serial": 44
+   }
+  }
+ },
+ {
+  "id": 48,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "pw-cat",
+    "application.process.binary": "pw-cat",
+    "application.process.id": 1254,
+    "clock.power-of-two-quantum": true,
+    "config.name": "client-rt.conf",
+    "core.name": "pipewire-root-1254",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 0,
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 48,
+    "object.serial": 49,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1254,
+    "pipewire.sec.socket": "pipewire-0",
+    "pipewire.sec.uid": 0,
+    "settings.check-quantum": false,
+    "settings.check-rate": false
+   }
+  }
+ },
+ {
+  "id": 49,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "running",
+   "props": {
+    "adapt.follower.spa-node": "",
+    "application.name": "pw-record",
+    "audio.adapt.follower": "",
+    "client.id": 48,
+    "clock.quantum-limit": 8192,
+    "factory.id": 8,
+    "factory.mode": "merge",
+    "library.name": "audioconvert/libspa-audioconvert",
+    "media.category": "Capture",
+    "media.class": "Stream/Input/Audio",
+    "media.filename": "/dev/null",
+    "media.name": "/dev/null",
+    "media.role": "Music",
+    "media.type": "Audio",
+    "node.autoconnect": true,
+    "node.name": "pw-record",
+    "node.rate": "1/48000",
+    "node.want-driver": true,
+    "object.id": 49,
+    "object.register": false,
+    "object.serial": 50,
+    "stream.is-live": true,
+    "target.object": "fake-mic"
+   }
+  }
+ },
+ {
+  "id": 50,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "parecord",
+    "application.process.binary": "pacat",
+    "application.process.id": 1255,
+    "client.api": "pipewire-pulse",
+    "clock.power-of-two-quantum": true,
+    "config.name": "pipewire-pulse.conf",
+    "core.name": "pipewire-root-1248",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 2,
+    "media.format": "WAV (Microsoft)",
+    "media.name": "/dev/null",
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 50,
+    "object.serial": 51,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1248,
+    "pipewire.sec.socket": "pipewire-0",
+    "pipewire.sec.uid": 0,
+    "pulse.server.type": "unix",
+    "settings.check-quantum": false,
+    "settings.check-rate": false
+   }
+  }
+ },
+ {
+  "id": 51,
+  "type": "PipeWire:Interface:Node",
+  "info": {
+   "state": "running",
+   "props": {
+    "adapt.follower.spa-node": "",
+    "application.name": "parecord",
+    "application.process.binary": "pacat",
+    "application.process.id": 1255,
+    "audio.adapt.follower": "",
+    "client.api": "pipewire-pulse",
+    "client.id": 50,
+    "clock.quantum-limit": 8192,
+    "factory.id": 6,
+    "factory.mode": "merge",
+    "library.name": "audioconvert/libspa-audioconvert",
+    "media.class": "Stream/Input/Audio",
+    "media.format": "WAV (Microsoft)",
+    "media.name": "/dev/null",
+    "node.autoconnect": true,
+    "node.latency": "88200/44100",
+    "node.name": "parecord",
+    "node.rate": "1/44100",
+    "node.want-driver": true,
+    "object.id": 51,
+    "object.register": false,
+    "object.serial": 52,
+    "pulse.attr.fragsize": 352800,
+    "pulse.attr.maxlength": 4194304,
+    "pulse.server.type": "unix",
+    "stream.is-live": true,
+    "target.object": "fake-mic"
+   }
+  }
+ },
+ {
+  "id": 56,
+  "type": "PipeWire:Interface:Link",
+  "info": {
+   "state": "active",
+   "output-node-id": 44,
+   "output-port-id": 45,
+   "input-node-id": 49,
+   "input-port-id": 52,
+   "props": {
+    "client.id": 32,
+    "factory.id": 20,
+    "link.input.node": 49,
+    "link.input.port": 52,
+    "link.output.node": 44,
+    "link.output.port": 45,
+    "object.id": 56,
+    "object.serial": 57
+   }
+  }
+ },
+ {
+  "id": 57,
+  "type": "PipeWire:Interface:Link",
+  "info": {
+   "state": "active",
+   "output-node-id": 44,
+   "output-port-id": 47,
+   "input-node-id": 49,
+   "input-port-id": 54,
+   "props": {
+    "client.id": 32,
+    "factory.id": 20,
+    "link.input.node": 49,
+    "link.input.port": 54,
+    "link.output.node": 44,
+    "link.output.port": 47,
+    "object.id": 57,
+    "object.serial": 58
+   }
+  }
+ },
+ {
+  "id": 62,
+  "type": "PipeWire:Interface:Link",
+  "info": {
+   "state": "active",
+   "output-node-id": 44,
+   "output-port-id": 45,
+   "input-node-id": 51,
+   "input-port-id": 58,
+   "props": {
+    "client.id": 32,
+    "factory.id": 20,
+    "link.input.node": 51,
+    "link.input.port": 58,
+    "link.output.node": 44,
+    "link.output.port": 45,
+    "object.id": 62,
+    "object.serial": 63
+   }
+  }
+ },
+ {
+  "id": 63,
+  "type": "PipeWire:Interface:Link",
+  "info": {
+   "state": "active",
+   "output-node-id": 44,
+   "output-port-id": 47,
+   "input-node-id": 51,
+   "input-port-id": 60,
+   "props": {
+    "client.id": 32,
+    "factory.id": 20,
+    "link.input.node": 51,
+    "link.input.port": 60,
+    "link.output.node": 44,
+    "link.output.port": 47,
+    "object.id": 63,
+    "object.serial": 64
+   }
+  }
+ },
+ {
+  "id": 64,
+  "type": "PipeWire:Interface:Client",
+  "info": {
+   "props": {
+    "application.name": "pw-dump",
+    "application.process.binary": "pw-dump",
+    "application.process.id": 1258,
+    "clock.power-of-two-quantum": true,
+    "core.name": "pipewire-root-1258",
+    "core.version": "1.0.5",
+    "cpu.max-align": 64,
+    "default.clock.max-quantum": 2048,
+    "default.clock.min-quantum": 32,
+    "default.clock.quantum": 1024,
+    "default.clock.quantum-floor": 4,
+    "default.clock.quantum-limit": 8192,
+    "default.clock.rate": 48000,
+    "default.video.height": 480,
+    "default.video.rate.denom": 1,
+    "default.video.rate.num": 25,
+    "default.video.width": 640,
+    "link.max-buffers": 64,
+    "log.level": 0,
+    "mem.allow-mlock": true,
+    "mem.warn-mlock": false,
+    "module.id": 2,
+    "object.id": 64,
+    "object.serial": 65,
+    "pipewire.access": "unrestricted",
+    "pipewire.protocol": "protocol-native",
+    "pipewire.sec.gid": 0,
+    "pipewire.sec.pid": 1258,
+    "pipewire.sec.socket": "pipewire-0-manager",
+    "pipewire.sec.uid": 0,
+    "remote.name": "[pipewire-0-manager,pipewire-0]",
+    "settings.check-quantum": false,
+    "settings.check-rate": false
+   }
+  }
+ }
+]

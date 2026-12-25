@@ -1,0 +1,24 @@
+/* Rosé Pine Dawn (rosepinetheme.com, MIT licence): the light one, warm paper and ink. */
+@define-color app_bg #faf4ed;          /* base */
+@define-color app_raised #fffaf3;      /* surface */
+@define-color app_line #f2e9e1;        /* overlay */
+@define-color app_border mix(#f2e9e1, #9893a5, 0.35);  /* overlay towards muted */
+@define-color app_fg #464261;          /* text */
+@define-color app_dim #797593;         /* subtle */
+@define-color app_accent #907aa9;      /* iris */
+@define-color app_accent2 #56949f;     /* foam */
+@define-color app_on_accent #faf4ed;
+@define-color app_danger #b4637a;      /* love */
+
+/* Graphs and meters, from quiet to busy: pine, gold, love */
+@define-color graph_low #286983;
+@define-color graph_mid #ea9d34;
+@define-color graph_high #b4637a;
+
+/* Panel borders: iris, foam, rose and love, toned down */
+@define-color box_cpu mix(@app_bg, #907aa9, 0.5);
+@define-color box_mem mix(@app_bg, #56949f, 0.5);
+@define-color box_proc mix(@app_bg, #d7827e, 0.5);
+@define-color box_privacy mix(@app_bg, #b4637a, 0.5);
+
+:root { --app-radius: 10px; }

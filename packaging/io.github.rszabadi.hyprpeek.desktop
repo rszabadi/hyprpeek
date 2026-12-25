@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hyprpeek
+GenericName=Task Manager
+Comment=See your processes by window, and what uses your microphone, camera and network
+Exec=hyprpeek
+Icon=io.github.rszabadi.hyprpeek
+Terminal=false
+StartupNotify=true
+Categories=System;Monitor;GTK;
+Keywords=process;task;kill;monitor;cpu;memory;privacy;microphone;camera;

@@ -1,0 +1,24 @@
+/* Catppuccin Mocha, from the official palette (catppuccin.com/palette). */
+@define-color app_bg #1e1e2e;          /* base */
+@define-color app_raised #313244;      /* surface0 */
+@define-color app_line #313244;        /* surface0 */
+@define-color app_border #45475a;      /* surface1 */
+@define-color app_fg #cdd6f4;          /* text */
+@define-color app_dim #a6adc8;         /* subtext0 */
+@define-color app_accent #cba6f7;      /* mauve */
+@define-color app_accent2 #fab387;     /* peach */
+@define-color app_on_accent #11111b;   /* crust */
+@define-color app_danger #f38ba8;      /* red */
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #a6e3a1;
+@define-color graph_mid #f9e2af;
+@define-color graph_high #f38ba8;
+
+/* Panel borders: mauve, green, blue, maroon, toned down. The panel in use takes the accent. */
+@define-color box_cpu mix(@app_bg, #cba6f7, 0.5);
+@define-color box_mem mix(@app_bg, #a6e3a1, 0.5);
+@define-color box_proc mix(@app_bg, #89b4fa, 0.5);
+@define-color box_privacy mix(@app_bg, #eba0ac, 0.5);
+
+:root { --app-radius: 10px; }

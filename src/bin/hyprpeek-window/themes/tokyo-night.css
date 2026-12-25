@@ -1,0 +1,23 @@
+/* Tokyo Night (the "night" variant). */
+@define-color app_bg #1a1b26;
+@define-color app_raised #1f2335;
+@define-color app_line #292e42;
+@define-color app_border #3b4261;
+@define-color app_fg #c0caf5;
+@define-color app_dim #8089b3;
+@define-color app_accent #7aa2f7;      /* blue */
+@define-color app_accent2 #bb9af7;     /* magenta */
+@define-color app_on_accent #1a1b26;
+@define-color app_danger #f7768e;
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #9ece6a;
+@define-color graph_mid #e0af68;
+@define-color graph_high #f7768e;
+
+:root { --app-radius: 6px; }
+
+window,
+popover {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}

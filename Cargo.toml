@@ -1,0 +1,24 @@
+[package]
+name = "hyprpeek"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Task manager for Hyprland: processes grouped by window, plus a privacy view"
+license = "GPL-3.0-or-later"
+publish = false
+default-run = "hyprpeek"
+
+[dependencies]
+# What the standard library doesn't have: pidfds, the kernel's page size and clock ticks, and faster ways
+# to go through folders with thousands of files.
+rustix = { version = "1.1", features = ["fs", "param", "process"] }
+# The interface. Only the window's program uses it. Without libadwaita on purpose: that one brings 36
+# more libraries along (curl, OpenSSL, LDAP...), and loading them took longer than all of GTK.
+gtk = { package = "gtk4", version = "0.11", features = ["v4_12"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[[bench]]
+name = "data"
+harness = false

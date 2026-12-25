@@ -1,0 +1,18 @@
+/* Paper: plain white, black text, ink blue. */
+@define-color app_bg #f7f7f5;
+@define-color app_raised #ffffff;
+@define-color app_line #e6e4df;
+@define-color app_border #d6d3cc;
+@define-color app_fg #1b1b1a;
+@define-color app_dim #63605a;
+@define-color app_accent #2b4aa0;      /* ink blue */
+@define-color app_accent2 #0f7b6c;     /* teal */
+@define-color app_on_accent #ffffff;
+@define-color app_danger #c4262e;
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #5b7fc7;
+@define-color graph_mid #2b4aa0;
+@define-color graph_high #c4262e;
+
+:root { --app-radius: 6px; }

@@ -1,0 +1,116 @@
+.TH HYPRPEEK 1 "" "hyprpeek" "User Commands"
+.SH NAME
+hyprpeek \- task manager for Hyprland, with processes grouped by window
+.SH SYNOPSIS
+.B hyprpeek
+.RB [ \-\-waybar " | " \-\-help " | " \-\-version ]
+.SH DESCRIPTION
+Shows on one screen how busy the CPU, the memory and the graphics card are, the
+processes under the window they belong to, which programs use the microphone, the
+camera, the screen and the network, and what starts by itself after the login.
+.PP
+The windows are known on Hyprland, sway and X11 desktops. Elsewhere it is a plain
+list of processes.
+.SH OPTIONS
+.TP
+.B \-\-waybar
+Runs as a module for
+.BR waybar (5),
+without a window. It writes one line of JSON whenever a program starts or stops
+recording. See
+.BR WAYBAR .
+.TP
+.BR \-h ", " \-\-help
+Shows a short help.
+.TP
+.BR \-V ", " \-\-version
+Shows the version.
+.SH KEYS
+.TP
+.BR Up ", " Down
+Select a row.
+.TP
+.BR Right ", " Left
+Open or close a row.
+.TP
+.BR Enter ", double click"
+Go to the window.
+.TP
+.B Delete
+End task. On a window it asks the window to close, on a process it asks it to quit.
+Both only after a question, where you can also force the end.
+.TP
+.B /
+Filter by name, command or PID. Enter goes on to the list, Escape clears the filter.
+.TP
+.BR 1 " to " 5
+Hide or show a panel: CPU, memory, windows, privacy, GPU.
+.TP
+.B 0
+Hide or show the header. The filter still comes up with
+.BR / .
+.TP
+.BR Ctrl+Q ", " Ctrl+W
+Quit.
+.PP
+A right click on a row has more: go to the window, end it, copy the PID or the
+command. A click on a program in the privacy panel finds it in the windows panel.
+.SH FILES
+They are all optional. What you change in the first three counts as soon as you
+save it.
+.TP
+.I ~/.config/hyprpeek/style.css
+Your own colours, fonts and shapes on top of every theme, as GTK CSS.
+.TP
+.I ~/.config/hyprpeek/themes/NAME.css
+Your own themes. They are in the theme menu, under \(lqYours\(rq.
+.TP
+.I ~/.config/hyprpeek/theme
+The name of the theme in use:
+.IR NAME ,
+one of the themes that hyprpeek brings, or
+.BI btop: NAME
+for one of
+.BR btop (1).
+.TP
+.I ~/.config/hyprpeek/state.json
+What is hidden, the order of the list, the size of the window and the seconds
+between refreshes. Read at the start, and written when you change one of them.
+.SH ENVIRONMENT
+.TP
+.B GSK_RENDERER
+hyprpeek draws without the graphics card, because it starts faster like that and
+needs less memory. Set this to
+.B ngl
+to use the card.
+.TP
+.B XDG_CONFIG_HOME
+Used in place of
+.IR ~/.config .
+.SH EXIT STATUS
+0 if all went well, 1 if something failed, 2 for an unknown option.
+.SH WAYBAR
+Shows what is recording, and hides when nothing is:
+.PP
+.EX
+"custom/recording": {
+    "exec": "hyprpeek \-\-waybar",
+    "return\-type": "json",
+    "escape": true,
+    "format": "{icon} {}",
+    "format\-icons": {
+        "microphone": "mic",
+        "camera": "cam",
+        "screen": "screen",
+        "desktop\-audio": "audio"
+    },
+    "on\-click": "hyprpeek"
+}
+.EE
+.SH SEE ALSO
+.BR btop (1),
+.BR waybar (5)
+.PP
+All colours and names for your own stylesheets:
+.UR https://github.com/rszabadi/hyprpeek/blob/main/docs/customization.md
+.UE

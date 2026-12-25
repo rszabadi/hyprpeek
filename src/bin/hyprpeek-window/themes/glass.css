@@ -1,0 +1,23 @@
+/* Glass: dark see-through panels over a blurred wallpaper. */
+@define-color app_bg rgba(14, 16, 24, 0.40);
+@define-color app_raised rgba(28, 31, 42, 0.95);
+@define-color app_line rgba(255, 255, 255, 0.08);
+@define-color app_border rgba(255, 255, 255, 0.12);
+@define-color app_fg #f5f7fc;
+@define-color app_dim rgba(232, 238, 252, 0.68);
+@define-color app_accent #8ecbff;
+@define-color app_accent2 #d4a5ff;
+@define-color app_on_accent #0b1324;
+@define-color app_danger #ff6b6b;
+
+@define-color app_card rgba(255, 255, 255, 0.075);
+@define-color app_card_border rgba(255, 255, 255, 0.13);
+@define-color app_selected rgba(255, 255, 255, 0.18);
+@define-color app_highlight rgba(255, 255, 255, 0.16);
+@define-color app_shadow rgba(0, 0, 0, 0.22);
+@define-color app_text_shadow rgba(0, 0, 0, 0.35);
+
+/* Graphs and meters, from quiet to busy */
+@define-color graph_low #8ecbff;
+@define-color graph_mid #d4a5ff;
+@define-color graph_high #ff6b6b;

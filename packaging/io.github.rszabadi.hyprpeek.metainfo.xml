@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rszabadi.hyprpeek</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>hyprpeek</name>
+  <summary>See your processes by window, and what uses your microphone</summary>
+  <description>
+    <p>
+      A task manager for people who think in windows. Processes are grouped by the window they belong
+      to, and one key ends a window with everything that it started.
+    </p>
+    <p>
+      A second list shows what most task managers leave out: which programs use the microphone, the
+      camera or the sound of the desktop right now, which ones talk to the network, and what starts by
+      itself when you log in.
+    </p>
+    <ul>
+      <li>Made for Hyprland. The windows are also known on sway and on every X11 desktop.</li>
+      <li>Load of CPU, memory and graphics card (AMD and NVIDIA) at a glance.</li>
+      <li>Twelve themes, every btop theme you have, and your own stylesheets.</li>
+      <li>A module for waybar that shows who is recording.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.rszabadi.hyprpeek.desktop</launchable>
+  <provides>
+    <binary>hyprpeek</binary>
+  </provides>
+  <developer id="io.github.rszabadi">
+    <name>rszabadi</name>
+  </developer>
+  <url type="homepage">https://github.com/rszabadi/hyprpeek</url>
+  <url type="bugtracker">https://github.com/rszabadi/hyprpeek/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Processes grouped by window, and who is recording</caption>
+      <image>https://raw.githubusercontent.com/rszabadi/hyprpeek/main/docs/overview.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-25"/>
+  </releases>
+</component>

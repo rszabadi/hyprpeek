@@ -1,0 +1,86 @@
+/*
+ * Shared by the glass themes: see-through panels with lit edges.
+ * The blur behind the window comes from Hyprland (decoration:blur), GTK can't do that part.
+ * Each glass theme defines the colours used here.
+ */
+
+:root { --app-radius: 14px; }
+
+@define-color box_cpu @app_card_border;
+@define-color box_mem @app_card_border;
+@define-color box_proc @app_card_border;
+@define-color box_privacy @app_card_border;
+@define-color row_selected_bg @app_selected;
+
+window label {
+  text-shadow: 0 1px 2px @app_text_shadow;
+}
+
+/* Without blur you would read the text of whatever is behind the window. */
+window.no-blur { background-color: @app_raised; }
+window.no-blur .panel:not(:focus-within) .edge,
+window.no-blur .panel:not(:focus-within) > .panel-body { border-color: @app_border; }
+
+/* One sheet of glass: the header has no colour of its own */
+headerbar { background: none; }
+
+headerbar entry,
+.end-task,
+.theme-button > button {
+  border: 1px solid @app_card_border;
+  border-radius: 999px;
+  background-color: @app_card;
+  box-shadow: inset 0 1px @app_highlight;
+}
+
+.end-task:not(:disabled):hover,
+.end-task:not(:disabled):focus-visible {
+  background-color: alpha(@app_danger, 0.22);
+}
+
+/* Rows light up as rounded strips */
+columnview.table > listview > row,
+listview.tree > row {
+  border-radius: 10px;
+}
+
+columnview.table > listview > row:selected {
+  box-shadow: inset 0 1px @app_highlight;
+}
+
+columnview.table > header > button { border-bottom-color: @app_card_border; }
+
+.heat-1,
+.heat-2,
+.heat-3,
+.heat-4 {
+  border-radius: 8px;
+}
+
+/* Things that float above the window. Nothing blurs behind them, so they are almost solid. */
+popover > contents,
+popover > arrow {
+  border: 1px solid @app_card_border;
+  background-color: @app_raised;
+}
+
+popover > contents {
+  border-radius: 18px;
+  box-shadow: inset 0 1px @app_highlight, 0 12px 32px @app_shadow;
+}
+
+.theme-list > row { border-radius: 10px; }
+
+dialog sheet {
+  border: 1px solid @app_card_border;
+  border-radius: 28px;
+  box-shadow: inset 0 1px @app_highlight, 0 18px 48px @app_shadow;
+}
+
+dialog button { border-radius: 999px; }
+
+toast {
+  border: 1px solid @app_card_border;
+  border-radius: 999px;
+  box-shadow: inset 0 1px @app_highlight, 0 8px 24px @app_shadow;
+}
