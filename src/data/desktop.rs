@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use rustix::process::getuid;
 
 use super::windows::Window;
-use super::{hyprland, sway, x11};
+use super::{hyprland, kwin, sway, x11};
 
 pub struct Desktop {
     /// For messages, e.g. "Cinnamon".
@@ -20,6 +20,8 @@ pub struct Desktop {
 enum Backend {
     Hyprland(PathBuf),
     Sway(PathBuf),
+    /// Over the session bus.
+    Kwin(PathBuf),
     X11(x11::Server),
 }
 
@@ -35,10 +37,11 @@ impl Desktop {
             backend,
         };
 
+        let runtime = env("XDG_RUNTIME_DIR");
+        let runtime = runtime.unwrap_or_else(|| format!("/run/user/{}", getuid().as_raw()));
+
         // These two first: they set DISPLAY too, for XWayland.
         if let Some(instance) = env("HYPRLAND_INSTANCE_SIGNATURE") {
-            let runtime = env("XDG_RUNTIME_DIR");
-            let runtime = runtime.unwrap_or_else(|| format!("/run/user/{}", getuid().as_raw()));
             let socket = format!("{runtime}/hypr/{instance}/.socket.sock");
             return named("Hyprland", Some(Backend::Hyprland(socket.into())));
         }
@@ -51,6 +54,15 @@ impl Desktop {
             Some("wayland") => false,
             _ => env("WAYLAND_DISPLAY").is_none(),
         };
+        if name == "KDE" && !is_x11 {
+            // limitation: only a bus with a file, "unix:path=/run/user/1000/bus,guid=…". Without systemd
+            // an old dbus-daemon may use a socket that has none ("unix:abstract="), see x11.rs for those.
+            let address = env("DBUS_SESSION_BUS_ADDRESS").unwrap_or_default();
+            let path = address.strip_prefix("unix:path=");
+            let path = path.and_then(|path| path.split([',', ';']).next());
+            let bus = path.map_or_else(|| format!("{runtime}/bus"), str::to_owned);
+            return named("KDE", Some(Backend::Kwin(bus.into())));
+        }
         let display = env("DISPLAY").filter(|_| is_x11);
         let cookies = || {
             let home = env("HOME").unwrap_or_default();
@@ -67,6 +79,7 @@ impl Desktop {
         self.backend.as_ref().map(|backend| match backend {
             Backend::Hyprland(_) => "Hyprland",
             Backend::Sway(_) => "sway",
+            Backend::Kwin(_) => "KDE",
             Backend::X11(_) => "X11",
         })
     }
@@ -76,13 +89,18 @@ impl Desktop {
         match self.backend.as_ref()? {
             Backend::Hyprland(socket) => hyprland::list_windows(socket),
             Backend::Sway(socket) => sway::list_windows(socket),
+            Backend::Kwin(bus) => kwin::list_windows(bus),
             Backend::X11(server) => server.list_windows(),
         }
     }
 
     /// What to tell the user when there were no windows. None where they aren't supported anyway.
     pub fn problem(&self) -> Option<String> {
-        self.backend.as_ref()?;
+        // Before Plasma 6.7 KDE is one of those. And when a newer KWin doesn't answer, nobody sees
+        // the message: it is what draws the screen.
+        if matches!(self.backend.as_ref()?, Backend::Kwin(_)) {
+            return None;
+        }
         let name = &self.name;
         Some(format!(
             "{name} is not answering, so processes are not grouped by window"
@@ -95,6 +113,7 @@ impl Desktop {
             _ if id == 0 => false, // not a valid one
             Some(Backend::Hyprland(socket)) => hyprland::focus_window(socket, id),
             Some(Backend::Sway(socket)) => sway::focus_window(socket, id),
+            Some(Backend::Kwin(bus)) => kwin::focus_window(bus, id),
             Some(Backend::X11(server)) => server.focus_window(id),
             None => false,
         }
@@ -106,6 +125,7 @@ impl Desktop {
             _ if id == 0 => false, // not a valid one
             Some(Backend::Hyprland(socket)) => hyprland::close_window(socket, id),
             Some(Backend::Sway(socket)) => sway::close_window(socket, id),
+            Some(Backend::Kwin(bus)) => kwin::close_window(bus, id),
             Some(Backend::X11(server)) => server.close_window(id),
             None => false,
         }

@@ -59,6 +59,7 @@ fn detects_the_desktop_and_who_lists_its_windows() {
             None,
         ),
         (on_wayland("GNOME-Classic:GNOME"), "GNOME-Classic", None),
+        (on_x11("KDE"), "KDE", Some("X11")),
         (
             [
                 &on_wayland("KDE")[..],
@@ -66,7 +67,7 @@ fn detects_the_desktop_and_who_lists_its_windows() {
             ]
             .concat(),
             "KDE",
-            None,
+            Some("KDE"),
         ),
         (vec![], "This desktop", None),
     ];
@@ -106,6 +107,26 @@ fn hyprlands_socket_is_in_the_folder_of_its_instance() {
     // Without a valid address Hyprland closes the window that has the focus.
     assert!(!desktop.focus_window(0) && !desktop.close_window(0));
     assert_eq!(server.asked().len(), 3);
+}
+
+#[test]
+fn kde_is_asked_over_the_session_bus() {
+    let server = Server::start(|_| String::new()); // hangs up
+    let runtime = Folder::new();
+    runtime.link("bus", &server.socket);
+    let address = format!("unix:path={},guid=8a2c", server.socket.display());
+    for bus in [
+        ("DBUS_SESSION_BUS_ADDRESS", address.as_str()),
+        ("XDG_RUNTIME_DIR", runtime.path("").to_str().unwrap()), // the usual place
+    ] {
+        let kde = [("XDG_CURRENT_DESKTOP", "KDE"), bus];
+        let desktop = detect(&[&WAYLAND[..], &kde].concat());
+
+        // An older Plasma can't say either, and that is nothing to complain about.
+        assert_eq!((desktop.list_windows(), desktop.problem()), (None, None));
+        assert!(!desktop.focus_window(1) && !desktop.close_window(1));
+    }
+    assert_eq!(server.asked().len(), 6);
 }
 
 #[test]

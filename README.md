@@ -2,7 +2,7 @@
 
 A fast, lightweight task manager for Linux that groups processes by window. It also shows what is using your microphone, camera, screen and network.
 
-The grouping works on Hyprland, sway and X11 desktops. On GNOME and KDE with Wayland you get a normal process list. It's made with GTK 4, opens in about 0.1 seconds, and you can change how everything looks with CSS. It started as a Python prototype, and I translated it to Rust with the help of AI.
+The grouping works on Hyprland, sway, KDE Plasma 6.7 or newer, and X11 desktops. On GNOME with Wayland you get a normal process list. It's made with GTK 4, opens in about 0.1 seconds, and you can change how everything looks with CSS. It started as a Python prototype, and I translated it to Rust with the help of AI.
 
 ![hyprpeek with sample data](docs/overview.png)
 
@@ -84,8 +84,9 @@ The brush button changes the theme. For everything else there is **[the guide](d
 | --- | --- | --- |
 | Hyprland | Yes | 0.55 (Debian 13), 0.57 (Arch, in a test window) |
 | sway | Yes | 1.10 and 1.12, in a test window |
+| KDE Plasma 6.7 or newer | Yes | 6.8, in a test window |
 | X11 | Yes | Cinnamon |
-| GNOME, KDE and others on Wayland | No, just a list of processes | GNOME 51 and KWin 6.8, in a test window |
+| GNOME, older Plasma and others on Wayland | No, just a list of processes | GNOME 51 and KWin 6.3, in a test window |
 
 ## Good to know
 

@@ -56,8 +56,8 @@ Description: fast, lightweight task manager that groups processes by window
  everything that it started. Also shows which programs use the microphone, the
  camera and the network, and what starts by itself after the login.
  .
- It knows the windows of Hyprland, sway and X11 desktops, and comes with a module
- for waybar.
+ It knows the windows of Hyprland, sway, KDE Plasma 6.7 or newer, and X11
+ desktops, and comes with a module for waybar.
 END
 (cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
 dpkg-deb --root-owner-group --build "$root" "$folder/hyprpeek_${version}_$arch.deb"

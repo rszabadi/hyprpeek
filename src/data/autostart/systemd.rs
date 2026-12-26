@@ -2,16 +2,10 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
-use rustix::process::getuid;
-
+use super::super::dbus::{Call, Connection, Reader, put_number, put_text};
 use super::{Entry, Source};
-
-const PATIENCE: Duration = Duration::from_secs(2);
 
 /// Enabled units; none when systemd cannot be asked.
 ///
@@ -129,48 +123,13 @@ fn parse_exec_start(text: &str) -> Option<String> {
 ///
 /// `systemctl is-active` tells the same, over the same socket. But it takes 5 ms to start, and
 /// systemd 1 ms to read the files of all units that aren't running. This takes it 0.1 ms.
-/// The language is D-Bus: <https://dbus.freedesktop.org/doc/dbus-specification.html>
 fn active_units(socket: &Path, units: &[&str]) -> Option<HashSet<String>> {
-    let mut stream = UnixStream::connect(socket).ok()?;
-    stream.set_read_timeout(Some(PATIENCE)).ok()?;
-    stream.set_write_timeout(Some(PATIENCE)).ok()?;
-    let user = getuid().as_raw().to_string();
-    let user: String = user.bytes().map(|digit| format!("{digit:02x}")).collect();
-    let mut hello = format!("\0AUTH EXTERNAL {user}\r\nBEGIN\r\n").into_bytes();
-    hello.extend(call(units));
-    stream.write_all(&hello).ok()?;
-
-    let mut stream = BufReader::new(stream);
-    let mut welcome = Vec::new();
-    stream
-        .by_ref()
-        .take(1024)
-        .read_until(b'\n', &mut welcome)
-        .ok()?;
-    if !welcome.starts_with(b"OK ") {
-        return None;
-    }
-    let mut head = [0; 16];
-    stream.read_exact(&mut head).ok()?;
-    let mut head = Reader {
-        bytes: &head,
-        at: 4,
-    };
-    let (body, _serial, fields) = (head.number()?, head.number()?, head.number()?);
-    let mut answer = vec![0; fields.next_multiple_of(8).checked_add(body)?];
-    stream.read_exact(&mut answer).ok()?;
-    if head.bytes[1] != ANSWER {
-        return None;
-    }
-    parse_units(&answer[fields.next_multiple_of(8)..])
+    let (_, answers) = Connection::open(socket, &[call(units)])?;
+    parse_units(answers.first()?)
 }
 
-// Kinds of messages.
-const CALL: u8 = 1;
-const ANSWER: u8 = 2;
-
-/// The message that asks which of these units are active.
-fn call(units: &[&str]) -> Vec<u8> {
+/// Asks which of these units are active.
+fn call(units: &[&str]) -> Call<'static> {
     let mut body = Vec::new();
     for list in [&["active", "reloading"], units] {
         let mut texts = Vec::new();
@@ -180,54 +139,20 @@ fn call(units: &[&str]) -> Vec<u8> {
         put_number(&mut body, texts.len());
         body.extend(texts);
     }
-
-    let mut fields = Vec::new();
-    for (field, kind, text) in [
-        (1, b'o', "/org/freedesktop/systemd1"),
-        (2, b's', "org.freedesktop.systemd1.Manager"),
-        (3, b's', "ListUnitsByPatterns"),
-        (6, b's', "org.freedesktop.systemd1"),
-    ] {
-        fields.resize(fields.len().next_multiple_of(8), 0);
-        fields.extend([field, 1, kind, 0]);
-        put_text(&mut fields, text);
+    Call {
+        program: "org.freedesktop.systemd1",
+        object: "/org/freedesktop/systemd1",
+        interface: "org.freedesktop.systemd1.Manager",
+        function: "ListUnitsByPatterns",
+        kinds: "asas",
+        body,
     }
-    fields.resize(fields.len().next_multiple_of(8), 0);
-    fields.extend([8, 1, b'g', 0]); // what is in the body: two lists of texts
-    fields.extend(b"\x04asas\0");
-
-    let byte_order = if cfg!(target_endian = "little") {
-        b'l'
-    } else {
-        b'B'
-    };
-    let mut message = vec![byte_order, CALL, 0, 1];
-    put_number(&mut message, body.len());
-    put_number(&mut message, 1); // the number of this message
-    put_number(&mut message, fields.len());
-    message.extend(fields);
-    message.resize(message.len().next_multiple_of(8), 0);
-    message.extend(body);
-    message
-}
-
-fn put_number(out: &mut Vec<u8>, number: usize) {
-    out.resize(out.len().next_multiple_of(4), 0);
-    out.extend((number as u32).to_ne_bytes());
-}
-
-fn put_text(out: &mut Vec<u8>, text: &str) {
-    put_number(out, text.len());
-    out.extend(text.as_bytes());
-    out.push(0);
 }
 
 /// The names of the units in the answer.
 fn parse_units(body: &[u8]) -> Option<HashSet<String>> {
-    let mut reader = Reader { bytes: body, at: 0 };
-    let length = reader.number()?;
-    reader.align(8);
-    let end = reader.at + length;
+    let mut reader = Reader::new(body);
+    let end = reader.list(8)?;
     let mut units = HashSet::new();
     while reader.at < end {
         reader.align(8);
@@ -237,44 +162,6 @@ fn parse_units(body: &[u8]) -> Option<HashSet<String>> {
         let (_job, _kind_and_path) = (reader.number()?, reader.texts::<2>()?);
     }
     Some(units)
-}
-
-struct Reader<'a> {
-    bytes: &'a [u8],
-    at: usize,
-}
-
-impl<'a> Reader<'a> {
-    fn align(&mut self, to: usize) {
-        self.at = self.at.next_multiple_of(to);
-    }
-
-    fn take(&mut self, length: usize) -> Option<&'a [u8]> {
-        let bytes = self.bytes.get(self.at..self.at.checked_add(length)?)?;
-        self.at += length;
-        Some(bytes)
-    }
-
-    fn number(&mut self) -> Option<usize> {
-        self.align(4);
-        let bytes = self.take(4)?.try_into().ok()?;
-        Some(u32::from_ne_bytes(bytes) as usize)
-    }
-
-    fn text(&mut self) -> Option<&'a str> {
-        let length = self.number()?;
-        let text = str::from_utf8(self.take(length)?).ok()?;
-        self.take(1)?; // a zero at the end
-        Some(text)
-    }
-
-    fn texts<const COUNT: usize>(&mut self) -> Option<[&'a str; COUNT]> {
-        let mut texts = [""; COUNT];
-        for text in &mut texts {
-            *text = self.text()?;
-        }
-        Some(texts)
-    }
 }
 
 #[cfg(test)]

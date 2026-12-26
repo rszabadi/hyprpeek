@@ -4,9 +4,13 @@ use std::collections::HashMap;
 
 use super::processes::Proc;
 
+/// Where a window is that shows up on every workspace.
+pub const ALL_WORKSPACES: &str = "All workspaces";
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Window {
-    /// What the desktop calls it: Hyprland's address, or the id that sway or the X server gave it.
+    /// What the desktop calls it: Hyprland's address, the id that sway or the X server gave it, or
+    /// the first half of KWin's.
     pub id: u64,
     /// None when the owning process is unknown.
     pub pid: Option<u32>,
@@ -14,7 +18,7 @@ pub struct Window {
     pub title: String,
     /// Display name, e.g. "2" or "special:magic".
     pub workspace: String,
-    /// None for workspaces without a number (Hyprland >= 0.57 omits it, X11 "all").
+    /// None for workspaces without a number (Hyprland >= 0.57 omits it, X11 and KDE "all").
     pub workspace_id: Option<i64>,
 }
 

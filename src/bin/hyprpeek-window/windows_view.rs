@@ -89,7 +89,10 @@ impl WindowsView {
         // Where grouping should work the banner explains it; elsewhere this is just how it is.
         let is_normal = snapshot.windows_from.is_some() || snapshot.problem.is_some();
         if is_normal == self.note.is_visible() {
-            let note = format!("{desktop} does not tell apps which windows are open");
+            let note = match desktop {
+                "KDE" => "Grouping by window needs Plasma 6.7 or newer".to_owned(),
+                _ => format!("{desktop} does not tell apps which windows are open"),
+            };
             self.note.set_label(&note);
             self.note.set_visible(!is_normal);
         }

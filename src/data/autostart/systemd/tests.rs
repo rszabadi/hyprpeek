@@ -1,4 +1,7 @@
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::symlink;
+
+use rustix::process::getuid;
 
 use super::super::super::testing::{Folder, Server};
 use super::*;
@@ -180,7 +183,10 @@ fn the_question_is_one_that_systemd_understands() {
         b"\x1e\x00\x00\x00\x09\x00\x00\x00a.service\0\0\0\x09\x00\x00\x00b@c.timer\0",
     ];
     assert_eq!(
-        call(&["a.service", "b@c.timer"]).escape_ascii().to_string(),
+        call(&["a.service", "b@c.timer"])
+            .message(1)
+            .escape_ascii()
+            .to_string(),
         expected.concat().escape_ascii().to_string()
     );
 }

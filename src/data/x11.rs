@@ -22,9 +22,8 @@ use std::time::Duration;
 use rustix::process::getuid;
 
 use super::processes::real_user;
-use super::windows::Window;
+use super::windows::{ALL_WORKSPACES, Window};
 
-const ALL_WORKSPACES: &str = "All workspaces";
 const ON_ALL_DESKTOPS: u32 = 0xFFFF_FFFF; // what _NET_WM_DESKTOP says for a sticky window
 const PATIENCE: Duration = Duration::from_secs(2);
 

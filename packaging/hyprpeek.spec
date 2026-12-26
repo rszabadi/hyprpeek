@@ -25,8 +25,8 @@ Shows the processes under the window they belong to, and ends a window with
 everything that it started. Also shows which programs use the microphone, the
 camera and the network, and what starts by itself after the login.
 
-It knows the windows of Hyprland, sway and X11 desktops, and comes with a module
-for waybar.
+It knows the windows of Hyprland, sway, KDE Plasma 6.7 or newer, and X11
+desktops, and comes with a module for waybar.
 
 %prep
 %autosetup

@@ -16,7 +16,7 @@
       itself when you log in.
     </p>
     <ul>
-      <li>Groups processes by window on Hyprland, sway and X11 desktops.</li>
+      <li>Groups processes by window on Hyprland, sway, KDE Plasma 6.7 or newer, and X11 desktops.</li>
       <li>Load of CPU, memory and graphics card (AMD and NVIDIA) at a glance.</li>
       <li>Twelve themes, every btop theme you have, and your own stylesheets.</li>
       <li>A module for waybar that shows who is recording.</li>

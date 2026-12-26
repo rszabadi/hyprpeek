@@ -100,14 +100,14 @@ pub fn rows(snapshot: &Snapshot, mut look: impl FnMut(&str) -> Option<Look>) -> 
 /// Where the workspace of a window goes, and its heading. Background processes come last.
 fn section(window: &Window, windows_from: Option<&str>) -> (Place, String) {
     let name = &window.workspace;
-    if let Some(from @ ("X11" | "sway")) = windows_from {
+    if let Some(from @ ("X11" | "KDE" | "sway")) = windows_from {
         // Those without a number after the others, and hidden windows after those.
         let place = match window.workspace_id {
             Some(number) => Place(0, number, name.clone()),
             None => Place(1, i64::from(name == SCRATCHPAD), name.clone()),
         };
-        // X11 names are whole labels, in the user's language: "Área de trabajo 1".
-        let is_label = from == "X11" && !is_number(name);
+        // The others have whole labels, in the user's language: "Área de trabajo 1".
+        let is_label = from != "sway" && !is_number(name);
         let heading = if name == SCRATCHPAD || is_label {
             name.clone()
         } else {

@@ -29,7 +29,7 @@ pub struct Snapshot {
     pub load: Load,
     /// None without a card that reports its load: AMD's do, and NVIDIA's with their own driver.
     pub gpu: Option<Gpu>,
-    /// "Hyprland", "sway" or "X11". None: nobody listed the windows, every process is in `background`.
+    /// "Hyprland", "sway", "KDE" or "X11". None: nobody listed the windows, every process is in `background`.
     pub windows_from: Option<&'static str>,
     /// What to tell the user when grouping should work here but doesn't.
     pub problem: Option<String>,

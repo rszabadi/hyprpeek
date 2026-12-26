@@ -251,6 +251,14 @@ fn every_kind_of_workspace_has_its_place() {
         "Área de trabajo 1",
     );
     check(
+        "KDE",
+        "Desktop 1",
+        Some(1),
+        (0, 1, "Desktop 1"),
+        "Desktop 1",
+    );
+    check("KDE", "2", Some(2), (0, 2, "2"), "Workspace 2");
+    check(
         "X11",
         "All workspaces",
         None,

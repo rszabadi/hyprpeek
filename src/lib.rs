@@ -7,12 +7,14 @@ pub mod data {
     pub mod autostart;
     pub mod btop_themes;
     pub mod css;
+    pub(crate) mod dbus;
     pub mod desktop;
     pub(crate) mod files;
     pub mod gpu;
     pub mod hyprland;
     pub mod icons;
     pub(crate) mod json;
+    pub mod kwin;
     pub mod load;
     pub mod privacy;
     pub mod processes;
