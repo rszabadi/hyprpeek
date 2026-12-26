@@ -42,12 +42,16 @@ jobs:
           - system: Fedora
             image: fedora:latest
             prepare: dnf install -y git rpm-build xorg-x11-server-Xvfb 'dnf-command(builddep)'
+            # The Rust libraries come from Fedora too. rpmbuild -br finds out which, and ends with 11 if some aren't there.
+            # One needs its README to build, and in this image dnf leaves such files out (tsflags).
             build: |
-              dnf builddep -y packaging/hyprpeek.spec
               mkdir -p rpm/SOURCES
-              git archive --prefix=hyprpeek-$VERSION/ -o rpm/SOURCES/v$VERSION.tar.gz HEAD
+              git archive --prefix=hyprpeek-$VERSION/ -o rpm/SOURCES/hyprpeek-$VERSION.tar.gz HEAD
+              dnf builddep -y packaging/hyprpeek.spec
+              rpmbuild -br --define "_topdir $PWD/rpm" packaging/hyprpeek.spec || test $? = 11
+              dnf builddep -y --setopt=tsflags= rpm/SRPMS/*.buildreqs.nosrc.rpm
               rpmbuild -bb --define "_topdir $PWD/rpm" packaging/hyprpeek.spec
-              dnf install -y rpm/RPMS/*/*.rpm
+              dnf install -y rpm/RPMS/*/hyprpeek-[0-9]*.rpm
 
           - system: Debian
             image: debian:stable
@@ -81,7 +85,7 @@ jobs:
           name: ${{ matrix.system }}
           path: |
             packaging/hyprpeek/*.pkg.tar.zst
-            rpm/RPMS/*/*.rpm
+            rpm/RPMS/*/hyprpeek-[0-9]*.rpm
             *.deb
           if-no-files-found: error
 

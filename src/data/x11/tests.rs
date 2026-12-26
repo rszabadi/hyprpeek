@@ -344,7 +344,8 @@ fn x_server(cookie: &'static [u8], with_resources: bool) -> testing::Server {
                 }
                 18 => {
                     // ChangeProperty, answered with PropertyNotify
-                    assert_eq!((field(0), field(3), field(4)), (OWN, 8, 0));
+                    assert_eq!((field(0), field(4)), (OWN, 0));
+                    assert_eq!(body[12..16], [8, 0, 0, 0]); // in units of 8 bits
                     answer[0] = 28;
                     answer[4..16].copy_from_slice(&bytes(&[OWN, field(1), TIME]));
                 }
