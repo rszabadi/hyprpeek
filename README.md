@@ -93,7 +93,7 @@ The brush button changes the theme. For everything else there is **[the guide](d
 - Memory looks lower than in other task managers because shared memory is split between the programs that use it (PSS), not counted again for each one.
 - On my laptop (Athlon 3050U) it uses 0.15% of one core and 35 MiB of memory.
 - NVIDIA cards need `nvidia-smi`. I don't have one to test, so tell me if something is wrong. Intel cards and nouveau are not supported yet.
-- Screen sharing is only tested on GNOME. Flatpak apps that record and cameras through PipeWire are not tested yet.
+- Screen sharing is only tested on GNOME, and cameras through PipeWire only on my laptop. Flatpak apps that record are not tested yet.
 - The privacy panel believes the name a program gives itself, so a program that lies can hide there. It's for keeping an eye on normal programs, not for finding malware.
 - Programs that capture the screen without PipeWire, like grim, only show up if they record sound too.
 
