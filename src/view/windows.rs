@@ -31,6 +31,8 @@ pub struct Target {
     pub procs: Vec<Proc>,
     /// "End" closes these, "Go to" takes the first.
     pub windows: Vec<u64>,
+    /// This program itself. It can't be ended from here, and there is no window to go to.
+    pub is_me: bool,
 }
 
 /// What the numbers in a row are measured against.
@@ -270,11 +272,12 @@ fn arguments(p: &Proc) -> &str {
         .map_or("", |(_, arguments)| arguments)
 }
 
-/// What the actions on this row work on. Nothing for a heading, and nothing for the process `me`.
+/// What the actions on this row work on. Nothing for a heading. `me` is the pid of this program.
 pub fn target(snapshot: &Snapshot, key: &Key, me: u32, name: &str, detail: &str) -> Option<Target> {
-    if *key == Key::Process(me) || key.is_heading() {
+    if key.is_heading() {
         return None;
     }
+    let is_me = *key == Key::Process(me);
     let of_procs = |procs: &[(usize, Proc)]| Target {
         name: procs[0].1.name.to_string(),
         detail: procs[0].1.cmdline.to_string(),
@@ -283,6 +286,7 @@ pub fn target(snapshot: &Snapshot, key: &Key, me: u32, name: &str, detail: &str)
             .map(|(_, p)| p.clone())
             .collect(),
         windows: Vec::new(),
+        is_me,
     };
     for group in &snapshot.groups {
         if group_key(group) == *key {
@@ -290,7 +294,12 @@ pub fn target(snapshot: &Snapshot, key: &Key, me: u32, name: &str, detail: &str)
                 name: name.to_owned(),
                 detail: detail.to_owned(),
                 procs: group.procs.iter().map(|(_, p)| p.clone()).collect(),
-                windows: group.windows.iter().map(|window| window.id).collect(),
+                windows: if is_me {
+                    Vec::new()
+                } else {
+                    group.windows.iter().map(|window| window.id).collect()
+                },
+                is_me,
             });
         }
         let found = group

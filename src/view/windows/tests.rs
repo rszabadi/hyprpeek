@@ -193,7 +193,9 @@ fn an_action_on_a_process_covers_what_it_started() {
     assert_eq!((&*helper.name, &*helper.detail), ("helper", "helper -a"));
     assert!(helper.windows.is_empty());
 
-    assert_eq!(find(30), None, "that is this program");
+    let me = find(30).unwrap(); // this program: only good for copying
+    assert!(me.is_me && me.windows.is_empty() && me.procs[0].pid == 30);
+    assert!(!browser.is_me && !helper.is_me);
     assert_eq!(find(99), None);
     let heading = Key::Heading(Place(0, 1, String::new()));
     assert_eq!(target(&snapshot, &heading, 0, "", ""), None);

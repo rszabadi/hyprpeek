@@ -31,7 +31,7 @@ impl MainWindow {
         // Name, what it does, and whether it can do that.
         type Can = fn(&Target) -> bool;
         let actions: [(&str, Run, Can); 4] = [
-            ("end-task", Self::confirm_end, |_| true),
+            ("end-task", Self::confirm_end, |target| !target.is_me),
             (
                 "go-to-window",
                 |this, target| this.go_to(&target),
