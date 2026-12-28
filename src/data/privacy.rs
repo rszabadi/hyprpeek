@@ -5,6 +5,7 @@ pub mod network;
 mod pipewire;
 
 use std::io;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -83,7 +84,7 @@ impl MediaSampler {
         };
         Media {
             pipewire: streams.is_some(),
-            uses: merge_media(streams, devices, name_of),
+            uses: merge_media(streams, devices, name_of, runs_pipewire),
         }
     }
 
@@ -103,6 +104,7 @@ fn merge_media(
     streams: Option<Vec<MediaUse>>,
     devices: Vec<(u32, String)>,
     name_of: impl Fn(u32) -> Option<String>,
+    runs_pipewire: impl Fn(u32) -> bool,
 ) -> Vec<MediaUse> {
     let pipewire = streams.is_some();
     let mut uses = streams.unwrap_or_default();
@@ -111,11 +113,11 @@ fn merge_media(
         stream.pid = stream.pid.filter(|&pid| name_of(pid).is_some());
     }
     for (pid, device) in devices {
-        let app = name_of(pid).unwrap_or_else(|| format!("pid {pid}"));
         // PipeWire holds the device for its clients, and those are already in `streams`.
-        if pipewire && app == "pipewire" {
+        if pipewire && runs_pipewire(pid) {
             continue;
         }
+        let app = name_of(pid).unwrap_or_else(|| format!("pid {pid}"));
         let is_camera = device.starts_with("/dev/video");
         uses.push(MediaUse {
             kind: if is_camera {
@@ -130,6 +132,29 @@ fn merge_media(
         });
     }
     uses
+}
+
+/// Whether a process is the real PipeWire. Its name doesn't say so: every program can choose its own.
+fn runs_pipewire(pid: u32) -> bool {
+    let process = Path::new("/proc").join(pid.to_string());
+    let exe = process.join("exe");
+    let owner = |path: &Path| path.metadata().map(|file| file.uid());
+    match (exe.read_link(), owner(&exe), owner(&process)) {
+        (Ok(path), Ok(owner), Ok(user)) => is_pipewire(&path, owner, user),
+        _ => false,
+    }
+}
+
+/// `owner` has the program file and `user` runs it. One's own file could be anything.
+///
+/// limitation: PipeWire built into a home folder counts as one more program that uses the camera.
+fn is_pipewire(program: &Path, owner: u32, user: u32) -> bool {
+    let name = program.file_name().unwrap_or_default();
+    // After an update, the one that still runs is called "pipewire (deleted)".
+    owner != user
+        && ["pipewire", "pipewire (deleted)"]
+            .iter()
+            .any(|real| name == *real)
 }
 
 #[cfg(test)]
