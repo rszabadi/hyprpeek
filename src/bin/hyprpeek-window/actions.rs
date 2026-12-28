@@ -8,7 +8,7 @@ use gtk::glib::{self, clone};
 use gtk::prelude::*;
 use hyprpeek::data::processes::{Signal, signal_processes};
 use hyprpeek::data::state::Panel;
-use hyprpeek::view::text::plural;
+use hyprpeek::view::text::{plural, some_names};
 use hyprpeek::view::windows::Target;
 
 use crate::window::{MainWindow, action};
@@ -126,6 +126,7 @@ impl MainWindow {
             format!("{detail}\n\n")
         };
         let procs = plural(target.procs.len() as u64, "process", "es");
+        let names = some_names(target.procs.iter().map(|p| &*p.name));
         let is_window = !target.windows.is_empty();
         let (heading, body, choice) = if is_window {
             let windows = plural(target.windows.len() as u64, "window", "s");
@@ -134,8 +135,9 @@ impl MainWindow {
                  ask about unsaved work."
             );
             if !target.procs.is_empty() {
-                body +=
-                    &format!(" Force end stops its {procs} right away, and unsaved work is lost.");
+                body += &format!(
+                    "\n\nForce end stops its {procs} right away ({names}), and unsaved work is lost."
+                );
             }
             (
                 format!("Close {}?", target.name),
@@ -144,9 +146,8 @@ impl MainWindow {
             )
         } else {
             let body = format!(
-                "{detail}{procs}: {}.\n\nEnd asks them to quit. Force end stops them right away, \
-                 and unsaved work is lost.",
-                names(&target)
+                "{detail}{procs}: {names}.\n\nEnd asks them to quit. Force end stops them right \
+                 away, and unsaved work is lost."
             );
             (
                 format!("End {}?", target.name),
@@ -214,15 +215,5 @@ fn send(target: &Target, signal: Signal) -> String {
         Some(first) if sent == 0 => format!("Could not end {name}: {first}"),
         Some(first) => format!("{message}. {} failed: {first}", failed.len()),
         None => message,
-    }
-}
-
-/// The first processes by name, and how many more there are.
-fn names(target: &Target) -> String {
-    const SHOWN: usize = 6;
-    let names: Vec<&str> = target.procs.iter().take(SHOWN).map(|p| &*p.name).collect();
-    match target.procs.len().saturating_sub(SHOWN) {
-        0 => names.join(", "),
-        more => format!("{} and {more} more", names.join(", ")),
     }
 }

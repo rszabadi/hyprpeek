@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use super::autostart::{Entry, list_autostart, pids_by_program};
+use super::autostart::{Entry, flatpak_app, list_autostart, pids_by_program};
 use super::desktop::Desktop;
 use super::gpu::{self, Gpu};
 use super::load::{self, Load};
@@ -120,7 +120,11 @@ impl Collector {
             self.entries = list_autostart(|name| env::var(name).ok());
             self.entries_read = Some(Instant::now());
         }
-        let running = pids_by_program(snapshot.processes());
+        // It takes a file of every process, so only when there is something to find.
+        let has_flatpak = self.entries.iter().any(|e| e.command.contains("flatpak"));
+        let running = pids_by_program(snapshot.processes(), |pid| {
+            has_flatpak.then(|| flatpak_app(pid)).flatten()
+        });
         let entries = self.entries.iter();
         Ok(Privacy {
             autostart: entries

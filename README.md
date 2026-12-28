@@ -70,7 +70,7 @@ sudo make install
 | `0` | Hide or show the header |
 | `Ctrl+Q` | Quit |
 
-Right click a row for more. **End task** asks the window to close, so you can still save your work. **Force end** kills it and everything it started.
+Right click a row for more. **End task** asks the window to close, so you can still save your work. **Force end** kills it right away. On a window that includes everything it started, and the question shows you what that is. On a background process it's only that one.
 
 ## Make it yours
 
@@ -94,6 +94,7 @@ The brush button changes the theme. For everything else there is **[the guide](d
 - On my laptop (Athlon 3050U) it uses 0.15% of one core and 35 MiB of memory.
 - NVIDIA cards need `nvidia-smi`. I don't have one to test, so tell me if something is wrong. Intel cards and nouveau are not supported yet.
 - Screen sharing is only tested on GNOME. Flatpak apps that record and cameras through PipeWire are not tested yet.
+- The privacy panel believes the name a program gives itself, so a program that lies can hide there. It's for keeping an eye on normal programs, not for finding malware.
 - Programs that capture the screen without PipeWire, like grim, only show up if they record sound too.
 
 Found a bug? [Open an issue](https://github.com/rszabadi/hyprpeek/issues).

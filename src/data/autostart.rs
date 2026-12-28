@@ -4,11 +4,17 @@ mod hyprland;
 mod systemd;
 mod xdg;
 
+use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
+use std::{fs, mem};
 
 use super::processes::Proc;
 use super::state::config_folder;
+
+const SHELLS: [&str; 6] = ["sh", "bash", "dash", "zsh", "fish", "ksh"];
+/// Programs that only start the one after them.
+const WRAPPERS: [&str; 4] = ["exec", "env", "nohup", "setsid"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Source {
@@ -42,7 +48,7 @@ impl Entry {
     }
 
     /// The running processes whose name matches a program that this entry starts.
-    pub fn running_pids(&self, running: &HashMap<&str, Vec<u32>>) -> Vec<u32> {
+    pub fn running_pids(&self, running: &HashMap<Cow<str>, Vec<u32>>) -> Vec<u32> {
         let programs = self.programs.iter();
         let pids = programs.filter_map(|name| running.get(name.as_str()));
         let pids: BTreeSet<u32> = pids.flatten().copied().collect();
@@ -75,16 +81,39 @@ pub fn list_autostart(env: impl Fn(&str) -> Option<String>) -> Vec<Entry> {
     entries
 }
 
-/// Name -> pids. A script is in there twice, as itself and as its interpreter.
-pub fn pids_by_program<'a>(procs: impl Iterator<Item = &'a Proc>) -> HashMap<&'a str, Vec<u32>> {
-    let mut found: HashMap<&str, Vec<u32>> = HashMap::new();
+/// Name -> pids. A script is in there by its own name too, and a Flatpak app by its ID, which
+/// `flatpak_app` looks up.
+pub fn pids_by_program<'a>(
+    procs: impl Iterator<Item = &'a Proc>,
+    flatpak_app: impl Fn(u32) -> Option<String>,
+) -> HashMap<Cow<'a, str>, Vec<u32>> {
+    let mut found: HashMap<Cow<str>, Vec<u32>> = HashMap::new();
     for p in procs {
-        let program = p.cmdline.split(' ').next().unwrap_or_default();
-        for name in [&*p.name, file_name(program)] {
+        let mut words = p.cmdline.split(' ');
+        let program = file_name(words.next().unwrap_or_default());
+        let script = is_interpreter(program).then(|| first_argument(&mut words));
+        let script = script.flatten().filter(|word| !is_code_option(word));
+        let names = [Some(&*p.name), Some(program), script.map(file_name)];
+        let names = names.into_iter().flatten().map(Cow::Borrowed);
+        for name in names.chain(flatpak_app(p.pid).map(Cow::Owned)) {
             found.entry(name).or_default().push(p.pid);
         }
     }
     found
+}
+
+/// The ID of the Flatpak app that a process belongs to.
+///
+/// limitation: only systemd knows it. Without it, Flatpak apps are always "stopped".
+pub fn flatpak_app(pid: u32) -> Option<String> {
+    app_in_scope(&fs::read_to_string(format!("/proc/{pid}/cgroup")).ok()?)
+}
+
+/// Flatpak starts every app in a scope of its own: "app-flatpak-org.example.App-1234.scope".
+fn app_in_scope(cgroup: &str) -> Option<String> {
+    let scope = file_name(cgroup.trim_end()).strip_prefix("app-flatpak-")?;
+    let (app, _) = scope.strip_suffix(".scope")?.rsplit_once('-')?;
+    Some(app.replace(r"\x2d", "-")) // the only sign in an ID that systemd wants escaped
 }
 
 fn file_name(path: &str) -> &str {
@@ -93,19 +122,21 @@ fn file_name(path: &str) -> &str {
 
 /// Names of the programs a shell command starts: "waybar & hyprpaper" -> waybar and hyprpaper.
 ///
-/// limitation: ignores quoting around shell operators and only unwraps `uwsm app --`.
+/// Shells and other interpreters are not among them, only what they run: there is always some
+/// other shell running, and "End task" would hit that one.
+///
+/// limitation: of the programs that start another one, it only knows `uwsm app --` and `WRAPPERS`,
+/// those without options.
 fn programs(command: &str) -> Vec<String> {
-    // Covers && and || too: there is nothing between the two characters.
-    let parts = command.split([';', '&', '|']);
-    parts.filter_map(first_program).collect()
+    let commands = split(command);
+    commands
+        .iter()
+        .flat_map(|words| started_by(words))
+        .collect()
 }
 
-fn first_program(command: &str) -> Option<String> {
-    let command = command.trim();
-    let words = split_words(command);
-    // A quote that is never closed.
-    let words = words.unwrap_or_else(|| command.split_whitespace().map(str::to_owned).collect());
-    let mut words = words.as_slice();
+/// The same for a single command.
+fn started_by(mut words: &[String]) -> Vec<String> {
     if let [uwsm, app, rest @ ..] = words
         && uwsm == "uwsm"
         && app == "app"
@@ -114,8 +145,44 @@ fn first_program(command: &str) -> Option<String> {
     {
         words = &rest[end + 1..];
     }
-    let program = words.iter().find(|word| !is_assignment(word))?;
-    Some(file_name(program).to_owned()).filter(|name| !name.is_empty())
+    let mut words = words.iter().map(String::as_str);
+    let is_program = |word: &&str| !is_assignment(word) && !WRAPPERS.contains(&file_name(word));
+    let program = file_name(words.find(is_program).unwrap_or_default());
+    let name = match program {
+        "" | "sleep" => None,
+        "flatpak" => {
+            let mut words = words.skip_while(|word| *word != "run").skip(1);
+            words.find(|word| !word.starts_with('-')).or(Some(program))
+        }
+        _ if is_interpreter(program) => {
+            let first = first_argument(&mut words);
+            if first.is_some_and(is_code_option) {
+                let code = words.next().filter(|_| SHELLS.contains(&program));
+                return code.map(programs).unwrap_or_default();
+            }
+            first.map(file_name)
+        }
+        _ => Some(program),
+    };
+    name.map(str::to_owned).into_iter().collect()
+}
+
+fn is_interpreter(program: &str) -> bool {
+    // Some have their version in the name: python3.13
+    let name = program.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
+    SHELLS.contains(&name) || ["python", "perl", "ruby", "node", "lua", "gjs"].contains(&name)
+}
+
+/// What an interpreter runs: its script, the module after `-m`, or `-c` when code comes next.
+///
+/// limitation: takes the value of an option for the script, as in "python3 -W ignore tray.py".
+fn first_argument<'a>(arguments: &mut impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    arguments.find(|word| !word.starts_with('-') || is_code_option(word))
+}
+
+/// Whether the next argument is code: `-c`, also together with others as in `-lc`.
+fn is_code_option(word: &str) -> bool {
+    word.starts_with('-') && !word.starts_with("--") && word.contains('c')
 }
 
 /// Whether a word sets a variable for the command after it, as in "GTK_THEME=Adwaita nm-applet".
@@ -125,15 +192,22 @@ fn is_assignment(word: &str) -> bool {
         && name.chars().all(|c| c.is_alphanumeric() || c == '_')
 }
 
-/// Splits a command into words like a shell. None when a quote is never closed.
-fn split_words(command: &str) -> Option<Vec<String>> {
+/// Splits text like a shell: into commands, and those into words. A quote that is never closed goes
+/// on to the end.
+fn split(text: &str) -> Vec<Vec<String>> {
+    let mut commands = Vec::new();
     let mut words = Vec::new();
     let mut word: Option<String> = None;
     let mut quote = None;
-    let mut chars = command.chars().peekable();
+    let mut chars = text.chars().peekable();
     while let Some(c) = chars.next() {
-        if quote.is_none() && c.is_whitespace() {
+        // Covers && and || too: there is nothing between the two characters.
+        let is_end = ";&|\n".contains(c);
+        if quote.is_none() && (is_end || c.is_whitespace()) {
             words.extend(word.take());
+            if is_end {
+                commands.push(mem::take(&mut words));
+            }
             continue;
         }
         let word = word.get_or_insert_default();
@@ -144,12 +218,13 @@ fn split_words(command: &str) -> Option<Vec<String>> {
             }
             Some(_) => word.push(c),
             None if c == '"' || c == '\'' => quote = Some(c),
-            None if c == '\\' => word.push(chars.next()?),
+            None if c == '\\' => word.push(chars.next().unwrap_or(c)),
             None => word.push(c),
         }
     }
     words.extend(word);
-    quote.is_none().then_some(words)
+    commands.push(words);
+    commands
 }
 
 #[cfg(test)]

@@ -33,3 +33,12 @@ fn a_duration_has_its_two_biggest_parts() {
     assert_eq!(duration(3.0 * 86400.0 + 4.0 * 3600.0 + 1800.0), "3d 4h");
     assert_eq!(duration(86400.0), "1d 0h");
 }
+
+#[test]
+fn names_come_once_and_not_too_many() {
+    let shown = |names: &str| some_names(names.split(' '));
+    assert_eq!(shown("kitty"), "kitty");
+    assert_eq!(shown("kitty bash bash my-backup"), "kitty, bash, my-backup");
+    assert_eq!(shown("a b c d e f"), "a, b, c, d, e, f");
+    assert_eq!(shown("a b a c d e f g h g"), "a, b, c, d, e, f and 2 more");
+}
