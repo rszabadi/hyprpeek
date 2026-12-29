@@ -10,9 +10,18 @@ use rustix::process::getuid;
 use super::windows::Window;
 use super::{hyprland, kwin, sway, x11};
 
+/// Where windows can have buttons to minimize and maximize. Where windows are tiled, those have no use.
+const WITH_WINDOW_BUTTONS: [&str; 12] = [
+    "Budgie", "Cinnamon", "COSMIC", "DDE", "GNOME", "KDE", "LXDE", "LXQt", "MATE", "Pantheon",
+    "Unity", "XFCE",
+];
+
 pub struct Desktop {
     /// For messages, e.g. "Cinnamon".
     pub name: String,
+    /// Whether the user of this desktop decides which buttons a window has. If not, it's only the
+    /// one to close.
+    pub has_window_buttons: bool,
     backend: Option<Backend>,
 }
 
@@ -30,10 +39,19 @@ impl Desktop {
     pub fn detect(env: impl Fn(&str) -> Option<String>) -> Self {
         let env = |name| env(name).filter(|value| !value.is_empty());
         let current = env("XDG_CURRENT_DESKTOP").unwrap_or_default();
-        let name = current.split(':').next().unwrap_or_default();
-        let name = name.strip_prefix("X-").unwrap_or(name);
+        // Some say what they are made of too: "ubuntu:GNOME".
+        let mut names = current
+            .split(':')
+            .map(|name| name.strip_prefix("X-").unwrap_or(name));
+        let has_buttons = names
+            .clone()
+            .any(|name| WITH_WINDOW_BUTTONS.contains(&name));
+        let name = names.next().unwrap_or_default();
         let named = |fallback: &str, backend| Self {
             name: if name.is_empty() { fallback } else { name }.to_owned(),
+            // Not on these two, whatever they are called: some set GNOME there for its programs.
+            has_window_buttons: has_buttons
+                && !matches!(backend, Some(Backend::Hyprland(_) | Backend::Sway(_))),
             backend,
         };
 

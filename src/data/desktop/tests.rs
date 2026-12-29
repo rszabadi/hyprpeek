@@ -82,6 +82,21 @@ fn detects_the_desktop_and_who_lists_its_windows() {
 }
 
 #[test]
+fn only_some_desktops_have_window_buttons() {
+    let has_buttons = |env: &[(&str, &str)]| detect(env).has_window_buttons;
+    for name in ["X-Cinnamon", "KDE", "XFCE", "ubuntu:GNOME", "Budgie:GNOME"] {
+        assert!(has_buttons(&[("XDG_CURRENT_DESKTOP", name)]), "{name}");
+    }
+    for name in ["Hyprland", "sway:wlroots", "i3", "niri", ""] {
+        assert!(!has_buttons(&[("XDG_CURRENT_DESKTOP", name)]), "{name}");
+    }
+    for tiling in ["HYPRLAND_INSTANCE_SIGNATURE", "SWAYSOCK"] {
+        let env = [(tiling, "/nowhere"), ("XDG_CURRENT_DESKTOP", "GNOME")];
+        assert!(!has_buttons(&env), "{tiling}");
+    }
+}
+
+#[test]
 fn hyprlands_socket_is_in_the_folder_of_its_instance() {
     let server = Server::start(|connection| {
         let mut request = [0; 100];

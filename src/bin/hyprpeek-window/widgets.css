@@ -111,6 +111,9 @@ windowcontrols > button > image {
   background-color: alpha(currentColor, 0.1);
 }
 
+/* The app's icon, where the desktop wants it: as far from the edge as the buttons look */
+windowcontrols > .icon { margin-left: 5px; }
+
 windowcontrols > button:hover > image { background-color: alpha(currentColor, 0.15); }
 windowcontrols > button:active > image { background-color: alpha(currentColor, 0.3); }
 

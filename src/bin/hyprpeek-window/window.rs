@@ -92,6 +92,11 @@ impl MainWindow {
         if start.desktop.windows_from() != Some("Hyprland") {
             window.add_css_class("no-blur");
         }
+        let header = gtk::HeaderBar::new();
+        // Otherwise GTK shows the buttons that the user of this desktop wants, on the side they want.
+        if !start.desktop.has_window_buttons {
+            header.set_decoration_layout(Some(":close"));
+        }
         let first = start.first;
         let this = Rc::new_cyclic(|this: &Weak<Self>| {
             let (cpu, memory, gpu) = (CpuView::new(), MemoryView::new(), GpuView::new());
@@ -123,9 +128,7 @@ impl MainWindow {
                 panels,
                 side: gtk::Box::new(gtk::Orientation::Vertical, 0),
                 bottom: gtk::Box::new(gtk::Orientation::Horizontal, 0),
-                header: gtk::HeaderBar::builder()
-                    .decoration_layout(":close")
-                    .build(),
+                header,
                 name: gtk::Label::builder()
                     .label("hyprpeek")
                     .css_classes(["app-name"])
@@ -295,11 +298,18 @@ impl MainWindow {
         // Many cores need more width than the names. What the page needs beyond the window would be
         // cut off. Before the window is there, measuring only takes time: everything still changes.
         self.cpu.cores.set_visible(!is_narrow);
-        if !is_narrow
-            && self.window.is_visible()
-            && self.page.measure(gtk::Orientation::Horizontal, -1).0 > width
-        {
+        if !self.window.is_visible() {
+            return;
+        }
+        let needed = || self.page.measure(gtk::Orientation::Horizontal, -1).0;
+        if !is_narrow && needed() > width {
             self.cpu.cores.set_visible(false);
+        }
+        // The window buttons would be cut off first, so a narrow window can't get smaller than its page.
+        // A wide one has to be able to get narrow, and where windows are tiled the desktop decides.
+        if self.desktop.has_window_buttons {
+            let limit = if is_narrow { needed() } else { -1 };
+            self.overlay.set_width_request(limit);
         }
     }
 
