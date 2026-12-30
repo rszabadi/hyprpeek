@@ -1,11 +1,15 @@
 //! What the apps with a window are called, and their icons, from their .desktop files.
 //!
-//! Only those of the windows that are open get read, a handful of the hundred there are.
+//! Only those of the windows that are open get read, a handful of the hundred there are. All of them only for a
+//! class that no file is named after, once.
 //! <https://specifications.freedesktop.org/desktop-entry-spec/latest/>
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+
+/// With the number of a game behind it, this is the class of a Windows game that Steam runs.
+pub const STEAM_GAME: &str = "steam_app_";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct App {
@@ -44,6 +48,7 @@ impl Apps {
     pub fn find(&mut self, class: &str) -> Option<&App> {
         if !self.known.contains_key(class) {
             let app = self.read(&format!("{class}.desktop").to_lowercase());
+            let app = app.or_else(|| self.search(class));
             self.known.insert(class.to_owned(), app);
         }
         self.known[class].as_ref()
@@ -54,13 +59,58 @@ impl Apps {
         let text = places
             .filter_map(|place| find_file(place, "", id))
             .find_map(|path| fs::read(path).ok())?;
-        let text = String::from_utf8_lossy(&text);
-        let fields = parse_fields(&text);
+        self.app(&parse_fields(&String::from_utf8_lossy(&text)))
+    }
+
+    /// An app whose file has another name: it says the class in the file, or the file starts this game.
+    fn search(&self, class: &str) -> Option<App> {
+        if class.is_empty() {
+            return None;
+        }
+        let game = class.strip_prefix(STEAM_GAME);
+        let game = game.and_then(|number| number.parse::<u64>().ok());
+        let game = game.map(|number| format!("steam://rungameid/{number}"));
+        let is_it = |fields: &HashMap<&str, &str>| {
+            let says_so = fields
+                .get("StartupWMClass")
+                .is_some_and(|name| name.eq_ignore_ascii_case(class));
+            let starts = |game: &String| {
+                let words = fields.get("Exec").map(|exec| exec.split_whitespace());
+                let mut words = words.into_iter().flatten();
+                words.any(|word| word.trim_matches('"') == game)
+            };
+            says_so || game.as_ref().is_some_and(starts)
+        };
+        let mut known = HashSet::new();
+        let mut not_in_menus = None;
+        for place in &self.places {
+            let mut files = Vec::new();
+            list_files(place, "", &mut files);
+            files.sort_unstable();
+            for (id, path) in files {
+                // The first file with an id replaces the others.
+                if !known.insert(id) {
+                    continue;
+                }
+                let Ok(text) = fs::read(path) else { continue };
+                let text = String::from_utf8_lossy(&text);
+                let fields = parse_fields(&text);
+                if !is_it(&fields) {
+                    continue;
+                }
+                // Many have a second file that only opens links, under a name like "Code - URL Handler".
+                if !is_true(&fields, "NoDisplay") {
+                    return self.app(&fields);
+                }
+                not_in_menus = not_in_menus.or_else(|| self.app(&fields));
+            }
+        }
+        not_in_menus
+    }
+
+    fn app(&self, fields: &HashMap<&str, &str>) -> Option<App> {
         // A file that says so takes the app away, also one that another folder has.
-        if fields
-            .get("Hidden")
-            .is_some_and(|hidden| hidden.eq_ignore_ascii_case("true"))
-        {
+        if is_true(fields, "Hidden") {
             return None;
         }
         let field = |name: &str| {
@@ -99,6 +149,28 @@ pub(super) fn parse_fields(text: &str) -> HashMap<&str, &str> {
         }
     }
     fields
+}
+
+fn is_true(fields: &HashMap<&str, &str>, name: &str) -> bool {
+    fields
+        .get(name)
+        .is_some_and(|value| value.eq_ignore_ascii_case("true"))
+}
+
+/// Every .desktop file in this folder with its id, see `find_file`.
+fn list_files(folder: &Path, prefix: &str, files: &mut Vec<(String, PathBuf)>) {
+    for file in fs::read_dir(folder).into_iter().flatten().flatten() {
+        let Ok(name) = file.file_name().into_string() else {
+            continue;
+        };
+        let name = format!("{prefix}{}", name.to_lowercase());
+        // Not the folders behind links: those could go round in a circle.
+        if file.file_type().is_ok_and(|kind| kind.is_dir()) {
+            list_files(&file.path(), &format!("{name}-"), files);
+        } else if name.ends_with(".desktop") {
+            files.push((name, file.path()));
+        }
+    }
 }
 
 /// The file with this id: that is its path below the folder, with "-" for every "/".

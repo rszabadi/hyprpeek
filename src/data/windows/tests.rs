@@ -105,3 +105,23 @@ fn group_by_window_survives_a_ppid_cycle() {
     assert_eq!(tree(&groups[0]), [(0, "a"), (1, "b")]);
     assert_eq!(background, []);
 }
+
+#[test]
+fn group_by_window_knows_which_steam_game_it_is() {
+    let started_by_steam = |pid, ppid, cmdline: &str| Proc {
+        cmdline: cmdline.into(),
+        ..proc(pid, ppid, "a", 0.0, 0)
+    };
+    let procs = vec![
+        proc(1, 0, "systemd", 0.0, 0),
+        proc(10, 1, "steam", 0.0, 0),
+        started_by_steam(20, 10, "/s/reaper SteamLaunch AppId=730 -- /s/run game.sh"),
+        proc(21, 20, "game.sh", 0.0, 0),
+        proc(22, 21, "game", 0.0, 0),
+        started_by_steam(30, 10, "/s/reaper SteamLaunch AppId=x"),
+    ];
+    let windows = [22, 10, 30, 99].map(window).into();
+    let (groups, _) = group_by_window(procs, windows);
+    let games: Vec<_> = groups.iter().map(|group| group.steam_game).collect();
+    assert_eq!(games, [Some(730), None, None, None]);
+}

@@ -72,6 +72,61 @@ fn the_users_own_file_comes_first() {
 }
 
 #[test]
+fn a_file_can_name_the_class_of_its_windows() {
+    let folder = Folder::new();
+    let entry = |name: &str, more: &str| format!("[Desktop Entry]\nName={name}\n{more}\n");
+    let write = |file: &str, name, more| {
+        folder.write(&format!("{file}.desktop"), &entry(name, more));
+    };
+    let chat = "StartupWMClass=ChatDesktop";
+    write("system/applications/org.chat", "Chat", chat);
+    // Only opens links, and comes first in every order that a folder can have.
+    let links = format!("{chat}\nNoDisplay=true");
+    write("system/applications/org.chat-a", "Chat links", &links);
+    write("system/applications/z/org.chat", "Chat links", &links);
+    let mut found = apps(&folder, "C");
+    assert_eq!(found.find("ChatDesktop"), Some(&app("Chat", "")));
+    assert_eq!(found.find("chatdesktop"), Some(&app("Chat", "")));
+    assert_eq!(found.find("Chat"), None);
+    assert_eq!(found.find(""), None);
+
+    // The name of a file says more than what is in another one.
+    write("system/applications/chatdesktop", "By its name", "");
+    let mut found = apps(&folder, "C");
+    assert_eq!(found.find("ChatDesktop"), Some(&app("By its name", "")));
+    fs::remove_file(folder.path("system/applications/chatdesktop.desktop")).unwrap();
+
+    // The user's own file replaces the one with the same id, whatever it says.
+    write("mine/applications/org.chat", "Mine", "StartupWMClass=other");
+    let mut found = apps(&folder, "C");
+    assert_eq!(found.find("ChatDesktop"), Some(&app("Chat links", "")));
+    assert_eq!(found.find("other"), Some(&app("Mine", "")));
+}
+
+#[test]
+fn a_steam_game_is_known_by_its_number() {
+    let folder = Folder::new();
+    for (name, exec) in [
+        ("Longer", "steam steam://rungameid/7300"),
+        ("Counter-Strike 2", "steam steam://rungameid/730"),
+        (
+            "Flatpak",
+            "flatpak run com.valvesoftware.Steam \"steam://rungameid/42\" @@u",
+        ),
+    ] {
+        let text = format!("[Desktop Entry]\nName={name}\nExec={exec}\nIcon=steam_icon\n");
+        folder.write(&format!("mine/applications/{name}.desktop"), &text);
+    }
+    let mut apps = apps(&folder, "C");
+    let mut name = |class| apps.find(class).map(|app| app.name.clone());
+    assert_eq!(name("steam_app_730").as_deref(), Some("Counter-Strike 2"));
+    assert_eq!(name("steam_app_42").as_deref(), Some("Flatpak"));
+    for class in ["steam_app_73", "steam_app_", "steam_app_default", "730"] {
+        assert_eq!(name(class), None, "{class}");
+    }
+}
+
+#[test]
 fn an_app_that_is_known_is_not_read_again() {
     let folder = Folder::new();
     let file = folder.write("mine/applications/a.desktop", EDITOR);

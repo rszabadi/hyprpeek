@@ -1,5 +1,6 @@
 //! The windows panel: every process, under the window it belongs to, grouped by workspace.
 
+use crate::data::apps::STEAM_GAME;
 use crate::data::processes::Proc;
 use crate::data::snapshot::Snapshot;
 use crate::data::sway::SCRATCHPAD;
@@ -71,7 +72,11 @@ pub fn rows(snapshot: &Snapshot, mut look: impl FnMut(&str) -> Option<Look>) -> 
     let mut workspaces: Vec<(Place, String, Vec<Row>)> = Vec::new();
     for group in &snapshot.groups {
         let (place, heading) = section(&group.windows[0], snapshot.windows_from);
-        let row = group_row(group, &totals, look(&group.windows[0].app_class));
+        let look = look(&group.windows[0].app_class).or_else(|| {
+            let game = group.steam_game?;
+            look(&format!("{STEAM_GAME}{game}"))
+        });
+        let row = group_row(group, &totals, look);
         match workspaces.iter_mut().find(|(known, ..)| *known == place) {
             Some((.., rows)) => rows.push(row),
             None => workspaces.push((place, heading, vec![row])),

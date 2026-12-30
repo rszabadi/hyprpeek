@@ -102,6 +102,28 @@ fn apps_are_grouped_by_workspace() {
 }
 
 #[test]
+fn a_steam_game_is_found_by_its_number() {
+    let mut snapshot = snapshot();
+    for group in &mut snapshot.groups {
+        group.steam_game = Some(730);
+    }
+    let look = |class: &str| {
+        let name = match class {
+            "steam_app_730" => "The Game",
+            _ => return look(class),
+        };
+        Some(Look {
+            name: name.into(),
+            icon: None,
+        })
+    };
+    let rows = rows(&snapshot, look);
+    // Something with an app of its own keeps that name, even if a game started it.
+    assert_eq!(names(children(&rows[0])), ["The Browser"]);
+    assert_eq!(names(children(&rows[1])), ["The Game", "The Game"]);
+}
+
+#[test]
 fn a_window_row_stands_for_its_main_process() {
     let rows = rows(&snapshot(), look);
     let browser = &children(&rows[0])[0];

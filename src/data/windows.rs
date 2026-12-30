@@ -1,6 +1,7 @@
 //! Windows, and the processes behind each of them.
 
 use std::collections::HashMap;
+use std::iter;
 
 use super::processes::Proc;
 
@@ -37,6 +38,8 @@ pub struct WindowGroup {
     pub windows: Vec<Window>,
     /// (depth, process), root first.
     pub procs: Vec<(usize, Proc)>,
+    /// The number that Steam has for the game, if this is one that it started.
+    pub steam_game: Option<u64>,
 }
 
 impl WindowGroup {
@@ -72,6 +75,7 @@ pub fn group_by_window(procs: Vec<Proc>, windows: Vec<Window>) -> (Vec<WindowGro
                 key,
                 windows: vec![window],
                 procs: Vec::new(),
+                steam_game: owner.and_then(|pid| steam_game(pid, &procs, &by_pid)),
             }),
         }
     }
@@ -100,6 +104,17 @@ pub fn group_by_window(procs: Vec<Proc>, windows: Vec<Window>) -> (Vec<WindowGro
         }
     }
     (groups, procs.into_iter().flatten().collect())
+}
+
+/// Steam starts every game with a small program that has the game's number in its command line.
+fn steam_game(pid: u32, procs: &[Proc], by_pid: &HashMap<u32, usize>) -> Option<u64> {
+    let find = |pid: u32| by_pid.get(&pid).map(|&i| &procs[i]);
+    iter::successors(find(pid), |p| find(p.ppid))
+        .take(procs.len()) // a stale sample can have a circle in it
+        .find_map(|p| {
+            let (_, number) = p.cmdline.split_once("/reaper SteamLaunch AppId=")?;
+            number.split(' ').next()?.parse().ok()
+        })
 }
 
 #[cfg(test)]
